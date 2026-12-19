@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}DecisionTree_Recruitment{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <a class="skip-link" href="#mainContent">{% block skip_text %}Bỏ qua điều hướng, tới nội dung chính{% endblock %}</a>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <span>DecisionTree HR</span>
+          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Đóng menu điều hướng">&times;</button>
+        </div>
+        <p class="sidebar-brand-sub">Demo Học thuật · V1 Entropy</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu chức năng">
+        <div class="nav-section-label">Không gian HR</div>
+        <a
+          class="nav-link{% if active_nav == 'dashboard' %} is-active{% endif %}"
+          href="{{ url_for('dashboard.index') }}"
+          {% if active_nav == 'dashboard' %}aria-current="page"{% endif %}
+        >Tổng quan hệ thống</a>
+        <a
+          class="nav-link{% if active_nav == 'candidate_new' %} is-active{% endif %}"
+          href="{{ url_for('candidates.new_candidate') }}"
+          {% if active_nav == 'candidate_new' %}aria-current="page"{% endif %}
+        >Nhập hồ sơ &amp; Dự đoán</a>
+        <a
+          class="nav-link{% if active_nav == 'candidates' %} is-active{% endif %}"
+          href="{{ url_for('candidates.list_candidates') }}"
+          {% if active_nav == 'candidates' %}aria-current="page"{% endif %}
+        >Danh sách hồ sơ</a>
+        <div class="nav-section-label">Minh bạch mô hình</div>
+        <a
+          class="nav-link{% if active_nav == 'model_analysis' %} is-active{% endif %}"
+          href="{{ url_for('analysis.model_analysis') }}"
+          {% if active_nav == 'model_analysis' %}aria-current="page"{% endif %}
+        >Phân tích mô hình AI</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="sidebarUserName" class="user-pill-name">{{ current_user.username if current_user else '' }}</span>
+          <span id="sidebarUserRole" class="user-pill-role">{{ 'ADMIN' if current_user and current_user.role == 'admin' else 'HR' }}</span>
+        </div>
+        <form id="logoutForm" class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" id="logoutBtn" class="btn btn--ghost-dark btn--sm full-width">
+            Đăng xuất (Về Login)
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-controls="appSidebar"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            &#9776;
+          </button>
+          <h1 class="topbar-title">{% block topbar_title %}DecisionTree_Recruitment{% endblock %}</h1>
+        </div>
+        <div class="topbar-right">
+          {% block topbar_right %}
+            <span class="demo-env-tag">Flask + SQLite · Dữ liệu mô phỏng</span>
+          {% endblock %}
+        </div>
+      </header>
+
+      <main id="mainContent" class="page-content">
+        {% with messages = get_flashed_messages(with_categories=True) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="banner banner--{{ category }}" role="{{ 'alert' if category == 'danger' else 'status' }}">
+                <div>{{ message }}</div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer">
+        {% block footer_left %}
+          <span>DecisionTree_Recruitment · Giai đoạn 13 (Flask + SQLite + AI V1)</span>
+        {% endblock %}
+        {% block footer_right %}
+          <span>Mô hình tham chiếu: V1 DecisionTreeClassifier (Entropy, độ sâu 7, 72 nút lá)</span>
+        {% endblock %}
+      </footer>
+    </div>
+  </div>
+
+  {% block modals %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

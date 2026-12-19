@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% set active_nav = "candidates" %}
+
+{% block title %}Chi tiết hồ sơ {{ candidate.candidate_code }} — DecisionTree_Recruitment{% endblock %}
+{% block page_id %}candidate_detail{% endblock %}
+{% block skip_text %}Bỏ qua điều hướng, tới chi tiết hồ sơ{% endblock %}
+{% block topbar_title %}Chi tiết hồ sơ &amp; Xét duyệt HR{% endblock %}
+
+{% block topbar_right %}
+  <span class="demo-env-tag">Nhãn AI tách biệt khỏi xét duyệt HR</span>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2>Chi tiết hồ sơ mô phỏng</h2>
+      <p class="page-subtitle">Xem lại 6 thuộc tính đầu vào, nhãn AI chỉ đọc và cập nhật quyết định xét duyệt độc lập của HR.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary" href="{{ url_for('candidates.list_candidates') }}">&larr; Danh sách hồ sơ</a>
+    </div>
+  </div>
+
+  <div id="candidateDetailRoot">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ candidate.display_name }}</h3>
+          <p class="card-subtitle">
+            Mã hồ sơ: <span class="code-chip">{{ candidate.candidate_code }}</span> &middot;
+            Người tạo: <strong>{{ candidate.created_by_username or 'Hệ thống' }}</strong> &middot;
+            Cập nhật: <span id="detailUpdatedAt">{{ candidate.updated_at | format_dt_vi }}</span>
+          </p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn--secondary btn--sm" href="{{ url_for('candidates.candidate_result', candidate_id=candidate.id) }}">Xem trang kết quả</a>
+          {% if can_delete %}
+            <button
+              type="button"
+              class="btn btn--danger-outline btn--sm"
+              id="detailDeleteBtn"
+              data-delete-url="{{ url_for('candidates.delete_candidate', candidate_id=candidate.id) }}"
+              data-code="{{ candidate.candidate_code }}"
+            >Xóa hồ sơ</button>
+          {% else %}
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              disabled
+              title="Tài khoản HR chỉ xóa hồ sơ do chính mình tạo"
+            >Khóa xóa (của Admin)</button>
+          {% endif %}
+        </div>
+      </div>
+
+      <h4 class="form-section-title mt-0">6 Thuộc tính đầu vào mô phỏng (Đúng thứ tự metadata)</h4>
+      <div class="kv-grid">
+        {% for feat in features_display %}
+          <div class="kv-item">
+            <div class="kv-label">{{ feat.label_vi }} <span class="kv-code">({{ feat.meta_name }})</span></div>
+            <div class="kv-value">{{ feat.display_value }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="ai-result-panel" aria-labelledby="aiReadOnlyTitle">
+        <div class="card-header">
+          <div>
+            <h3 id="aiReadOnlyTitle" class="card-title">Khối 1: Nhãn AI mô phỏng (Chỉ đọc)</h3>
+            <p class="card-subtitle">Tách biệt hoàn toàn khỏi quyết định xét duyệt của HR</p>
+          </div>
+          <span class="badge badge--primary">{{ candidate.model_version }}</span>
+        </div>
+
+        {% set status_val = prediction_status | default('success', true) %}
+        <div class="mb-3">
+          {% if candidate.predicted_label == 1 %}
+            <span class="badge badge--hired">Hired (1) — Nhãn mô phỏng</span>
+          {% else %}
+            <span class="badge badge--not-hired">Not Hired (0) — Nhãn mô phỏng</span>
+          {% endif %}
+          {% if status_val == 'success' %}
+            <span class="badge badge--primary">Trạng thái suy luận: Thành công (<code>{{ status_val }}</code>)</span>
+          {% else %}
+            <span class="badge badge--neutral">Trạng thái suy luận: {{ status_val }}</span>
+          {% endif %}
+        </div>
+
+        {% if per_class_probabilities is defined and per_class_probabilities %}
+          <div class="grid-2 mb-3">
+            {% if "Not Hired" in per_class_probabilities %}
+              <div class="kv-item">
+                <div class="kv-label">Not Hired <span class="kv-code">(0)</span></div>
+                <div class="kv-value kv-value--sm">{{ "%.4f"|format(per_class_probabilities["Not Hired"]) }}</div>
+              </div>
+            {% endif %}
+            {% if "Hired" in per_class_probabilities %}
+              <div class="kv-item">
+                <div class="kv-label">Hired <span class="kv-code">(1)</span></div>
+                <div class="kv-value kv-value--sm">{{ "%.4f"|format(per_class_probabilities["Hired"]) }}</div>
+              </div>
+            {% endif %}
+          </div>
+          <p class="page-subtitle label-note">
+            Nhãn <code>{{ candidate.predicted_label }} ({{ candidate.label_text }})</code> được tạo bởi mô hình <code>{{ candidate.model_name }}</code> lúc {{ candidate.predicted_at | format_dt_vi }}. Hai giá trị thập phân trên là tỷ lệ lớp tại nút lá từ <code>predict_proba</code> (tính chỉ đọc khi hiển thị, không lưu trong SQLite), không phải độ chính xác mô hình hay điểm tin cậy.
+          </p>
+        {% else %}
+          <p class="page-subtitle label-note">
+            Nhãn <code>{{ candidate.predicted_label }} ({{ candidate.label_text }})</code> được tạo bởi mô hình <code>{{ candidate.model_name }}</code> lúc {{ candidate.predicted_at | format_dt_vi }}. CSDL SQLite chỉ lưu nhãn 0/1; tỷ lệ lớp tại nút lá (<code>predict_proba</code>) hiện không khả dụng từ bộ dự đoán đang hoạt động.
+          </p>
+        {% endif %}
+
+        <div class="banner banner--warning mb-0" role="note">
+          <div>Hệ thống không tự động thay đổi <code>review_status</code> theo nhãn AI và không dùng nhãn này để loại/tuyển ứng viên thật.</div>
+        </div>
+      </section>
+
+      <section class="hr-review-panel" aria-labelledby="hrReviewTitle">
+        <div class="card-header">
+          <div>
+            <h3 id="hrReviewTitle" class="card-title">Khối 2: Xét duyệt của HR (Độc lập)</h3>
+            <p class="card-subtitle">Cập nhật trạng thái và ghi chú thủ công</p>
+          </div>
+          <span id="currentReviewBadgeWrap">
+            <span class="badge badge--{{ candidate.review_status }}">{{ candidate.review_status | review_status_label }}</span>
+          </span>
+        </div>
+
+        <form id="hrReviewForm" method="post" action="{{ url_for('candidates.review_candidate', candidate_id=candidate.id) }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          {% set selected_status = review_values.get('review_status', candidate.review_status) %}
+          <div class="form-group">
+            <label class="form-label" for="reviewStatusSelect">Trạng thái xét duyệt HR</label>
+            <select
+              class="form-control"
+              id="reviewStatusSelect"
+              name="review_status"
+              {% if review_errors.get('review_status') %}aria-invalid="true"{% endif %}
+              aria-describedby="err-reviewStatus"
+            >
+              {% for status_key, status_label in REVIEW_STATUS_META.items() %}
+                <option value="{{ status_key }}"{% if selected_status == status_key %} selected{% endif %}>{{ status_label }}</option>
+              {% endfor %}
+            </select>
+            <p class="form-error" id="err-reviewStatus">{{ review_errors.get('review_status', '') }}</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reviewNotesInput">
+              <span>Ghi chú chuyên môn của HR</span>
+              <span class="form-label-meta">Tối đa 1.000 ký tự</span>
+            </label>
+            <textarea
+              class="form-control"
+              id="reviewNotesInput"
+              name="notes"
+              maxlength="1000"
+              {% if review_errors.get('notes') %}aria-invalid="true"{% endif %}
+              aria-describedby="err-reviewNotes"
+            >{{ review_values.get('notes', candidate.notes) }}</textarea>
+            <p class="form-error" id="err-reviewNotes">{{ review_errors.get('notes', '') }}</p>
+          </div>
+
+          <div class="form-actions review-actions">
+            <button type="submit" class="btn btn--primary">Lưu đánh giá HR</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block modals %}
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalBody" aria-hidden="true">
+    <div class="modal-dialog">
+      <h2 id="confirmModalTitle" class="modal-title">Xác nhận xóa hồ sơ</h2>
+      <p id="confirmModalBody" class="modal-body"></p>
+      <form id="confirmDeleteForm" method="post" action="">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="modal-actions">
+          <button type="button" id="confirmModalCancel" class="btn btn--secondary">Hủy</button>
+          <button type="submit" id="confirmModalAccept" class="btn btn--danger">Xóa hồ sơ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block footer_right %}
+  <span>Không có trigger tự động thay đổi review_status dựa theo predicted_label</span>
+{% endblock %}

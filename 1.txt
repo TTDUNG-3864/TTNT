@@ -1,0 +1,392 @@
+Hướng đi đồ án: Dự đoán quyết định tuyển dụng bằng thuật toán Decision Tree
+Với bộ dữ liệu Kaggle Predicting Hiring Decisions in Recruitment Data, mình đề xuất xây dựng đồ án theo hướng:
+
+Xây dựng website hỗ trợ bộ phận nhân sự (HR) sơ tuyển ứng viên bằng thuật toán cây quyết định (Decision Tree).
+
+Đây là hướng phù hợp với mục tiêu hiện tại của bạn: tập trung vào HR, không xây dựng chức năng dành cho ứng viên tự đăng ký, tải CV hay ứng tuyển.
+
+Mình sẽ định hướng dự án từ khâu dữ liệu, xây dựng mô hình, đánh giá đến phát triển website. Quan trọng là các phần phải liên kết với nhau, tránh tình trạng mô hình chạy được nhưng website không có ý nghĩa thực tế.
+1. Xác định bài toán
+1.1. Tên đề tài
+Bạn có thể sử dụng tên:
+
+Tìm hiểu thuật toán cây quyết định và ứng dụng trong dự đoán kết quả tuyển dụng nhân sự.
+
+Tên tiếng Anh tham khảo:
+
+Exploring Decision Tree Algorithm and Its Application in Predicting Hiring Decisions.
+1.2. Bài toán thực tế
+Trong quá trình tuyển dụng, HR phải xem xét nhiều thông tin của ứng viên như:
+- Trình độ học vấn.
+- Số năm kinh nghiệm.
+- Số công ty từng làm việc.
+- Điểm phỏng vấn.
+- Điểm kỹ năng.
+- Điểm đánh giá tính cách.
+Việc đánh giá nhiều hồ sơ có thể mất thời gian và phụ thuộc vào nhận định của từng nhân viên tuyển dụng.
+
+Vì vậy, dự án xây dựng một hệ thống hỗ trợ HR:
+1. HR đăng nhập vào website.
+2. HR nhập thông tin của ứng viên.
+3. Hệ thống tiếp nhận dữ liệu và đưa vào mô hình Decision Tree đã huấn luyện.
+4. Mô hình dự đoán kết quả: Hired (Được tuyển dụng) hoặc Not Hired (Không được tuyển dụng).
+5. Website hiển thị kết quả dự đoán.
+6. Hệ thống lưu thông tin ứng viên và kết quả để HR quản lý, tra cứu.
+Lưu ý: Đây là công cụ hỗ trợ sơ tuyển, không thay thế quyết định tuyển dụng cuối cùng của HR.
+1.3. Phạm vi hệ thống
+Người sử dụng: HR / Admin
+Đăng nhập hệ thống
+Nhập thông tin ứng viên
+Mô hình Decision Tree dự đoán
+Hired
+
+Dự đoán được tuyển
+Not Hired
+
+Dự đoán không được tuyển
+Lưu trữ và quản lý ứng viên
+2. Tìm hiểu bộ dữ liệu Kaggle
+Bộ dữ liệu bạn đang sử dụng có:
+- 1.500 bản ghi.
+- 11 thuộc tính.
+- 10 thuộc tính đầu vào.
+- 1 thuộc tính kết quả cần dự đoán.
+Cụ thể:
+Thuộc tính	Ý nghĩa
+Age	Tuổi ứng viên
+Gender	Giới tính
+EducationLevel	Trình độ học vấn
+ExperienceYears	Số năm kinh nghiệm
+PreviousCompanies	Số công ty từng làm
+DistanceFromCompany	Khoảng cách đến công ty
+InterviewScore	Điểm phỏng vấn
+SkillScore	Điểm kỹ năng
+PersonalityScore	Điểm tính cách
+RecruitmentStrategy	Chiến lược tuyển dụng
+HiringDecision	Kết quả tuyển dụng
+Trong đó:
+- HiringDecision = 1: Được tuyển dụng.
+- HiringDecision = 0: Không được tuyển dụng.
+Phân bố nhãn hiện tại:
+Tỷ lệ kết quả trong 1.500 bản ghi dữ liệu.
+Không được tuyển (0)
+Được tuyển (1)
+Một lưu ý quan trọng: Bộ dữ liệu này có 1.500 bản ghi và là dữ liệu mô phỏng (synthetic), không nên giới thiệu nó như dữ liệu tuyển dụng thực tế của doanh nghiệp. Mô hình chỉ chứng minh khả năng học và dự đoán trên bộ dữ liệu nghiên cứu này.
+3. Lựa chọn thuộc tính đầu vào cho mô hình
+Đây là bước rất quan trọng. Không nên sử dụng toàn bộ 10 thuộc tính chỉ vì chúng có sẵn trong bộ dữ liệu.
+
+Mục tiêu là chọn những thông tin thực sự có ý nghĩa đối với việc đánh giá ứng viên, đồng thời hạn chế các thuộc tính có thể gây ra sự phân biệt đối xử.
+3.1. Bộ thuộc tính mình đề xuất
+Mình đề xuất bắt đầu với 6 thuộc tính:
+Thuộc tính	Lý do lựa chọn
+EducationLevel	Thể hiện trình độ học vấn
+ExperienceYears	Thể hiện kinh nghiệm làm việc
+PreviousCompanies	Phản ánh quá trình làm việc
+InterviewScore	Đánh giá kết quả phỏng vấn
+SkillScore	Đánh giá năng lực chuyên môn
+PersonalityScore	Đánh giá kỹ năng và đặc điểm cá nhân
+Tại sao không chọn 4 thuộc tính còn lại?
+Thuộc tính	Quyết định	Lý do
+Age	Loại bỏ	Tránh sử dụng tuổi làm tiêu chí đánh giá ứng viên
+Gender	Loại bỏ	Hạn chế nguy cơ phân biệt giới tính
+DistanceFromCompany	Loại bỏ	Khoảng cách không trực tiếp phản ánh năng lực
+RecruitmentStrategy	Tạm loại bỏ	Có thể phản ánh chính sách tuyển dụng thay vì năng lực ứng viên
+Đặc biệt, việc loại bỏ Age và Gender cũng giúp bạn có cơ sở giải thích về tính công bằng trong ứng dụng AI vào tuyển dụng.
+3.2. Bộ dữ liệu sau khi lựa chọn
+Dữ liệu đầu vào (X)
+6 thuộc tính
+EducationLevel
+ExperienceYears
+PreviousCompanies
+InterviewScore
+SkillScore
+PersonalityScore
+Nhãn đầu ra (y)
+1 thuộc tính
+HiringDecision
+Lưu ý: Bộ thuộc tính này là lựa chọn ban đầu để thử nghiệm. Sau này bạn có thể so sánh mô hình 6 thuộc tính với mô hình sử dụng thêm RecruitmentStrategy để xem khả năng dự đoán thay đổi như thế nào.
+
+Một điểm cần hiểu rõ: bộ dữ liệu không có thông tin về vị trí tuyển dụng hay ngành nghề. Vì vậy, dù giao diện website có thể cho HR nhập thông tin ứng viên ở nhiều vị trí khác nhau, mô hình hiện tại chưa thể được xem là mô hình đã chứng minh khả năng tuyển dụng đa ngành.
+4. Quy trình xây dựng mô hình Decision Tree
+Đây là phần trọng tâm của môn Trí tuệ nhân tạo.
+
+Mình đề xuất chia thành 5 giai đoạn.
+Giai đoạn 1: Thu thập và khám phá dữ liệu
+Mục tiêu: Hiểu rõ dữ liệu trước khi đưa vào mô hình.
+
+Các công việc:
+1. Tải dữ liệu từ Kaggle.
+2. Lưu dữ liệu gốc vào data/raw/.
+3. Kiểm tra số lượng dòng và cột.
+4. Kiểm tra kiểu dữ liệu.
+5. Kiểm tra dữ liệu thiếu.
+6. Kiểm tra dữ liệu trùng lặp.
+7. Kiểm tra phân bố nhãn.
+8. Trực quan hóa dữ liệu.
+Kết quả cần có:
+- Báo cáo khám phá dữ liệu.
+- Biểu đồ phân bố kết quả tuyển dụng.
+- Nhận xét về các thuộc tính.
+Bạn đã hoàn thành phần lớn giai đoạn này với kết quả 1.500 dòng, 11 cột, không có giá trị thiếu và không có bản ghi trùng lặp.
+Giai đoạn 2: Tiền xử lý dữ liệu
+Mục tiêu: Chuẩn bị dữ liệu phù hợp với thuật toán.
+
+Các công việc:
+1. Chọn 6 thuộc tính đầu vào.
+2. Xác định biến mục tiêu HiringDecision.
+3. Kiểm tra giá trị bất thường và miền giá trị hợp lệ.
+4. Kiểm tra mã hóa các thuộc tính.
+5. Chia dữ liệu thành tập huấn luyện và kiểm thử.
+Đề xuất chia dữ liệu:
+Tỷ lệ chia dữ liệu 80:20
+80%
+Training
+
+1.200 bản ghi
+20%
+Testing
+
+300 bản ghi
+Số lượng dự kiến với 1.500 bản ghi; sử dụng stratify=y để giữ tỷ lệ hai lớp tương đối ổn định.
+Sử dụng train_test_split với:
+- test_size=0.2
+- random_state=42
+- stratify=y
+Không cần chuẩn hóa dữ liệu chỉ để sử dụng Decision Tree. Các thuộc tính phân loại cũng cần được mã hóa nhất quán giữa lúc huấn luyện và lúc HR nhập dữ liệu trên website.
+Giai đoạn 3: Xây dựng mô hình Decision Tree
+Mục tiêu: Huấn luyện và lựa chọn mô hình phù hợp.
+
+Bạn cần thực hiện các thí nghiệm:
+
+Thí nghiệm 1: So sánh tiêu chí phân chia
+- criterion="gini"
+- criterion="entropy"
+Thí nghiệm 2: Điều chỉnh độ sâu cây
+
+Thử nghiệm các giá trị:
+- max_depth=3
+- max_depth=5
+- max_depth=7
+- max_depth=10
+- max_depth=None
+Thí nghiệm 3: Điều chỉnh tham số
+- min_samples_split
+- min_samples_leaf
+- max_features (có thể thử nghiệm thêm)
+Sử dụng GridSearchCV kết hợp Stratified Cross Validation để tìm cấu hình phù hợp.
+
+Thí nghiệm 4: Trực quan hóa cây
+codepointtech.com
+Bạn nên trực quan hóa:
+- Các nút quyết định.
+- Thuộc tính được sử dụng để phân chia.
+- Điều kiện phân chia.
+- Nhãn dự đoán tại nút lá.
+Đây là ưu điểm lớn của Decision Tree: có thể giải thích được quá trình đưa ra dự đoán thông qua các nhánh của cây.
+Giai đoạn 4: Đánh giá mô hình
+Không nên chỉ sử dụng Accuracy để đánh giá.
+
+Bạn cần có:
+Chỉ số	Ý nghĩa
+Accuracy	Tỷ lệ dự đoán đúng
+Precision	Trong số dự đoán được tuyển, bao nhiêu trường hợp đúng
+Recall	Trong số thực tế được tuyển, mô hình nhận diện được bao nhiêu
+F1-score	Trung bình điều hòa giữa Precision và Recall
+Confusion Matrix	Ma trận thể hiện kết quả dự đoán đúng và sai
+Với dữ liệu hiện tại có 69% ứng viên không được tuyển và 31% được tuyển, Accuracy cao chưa chắc có nghĩa là mô hình tốt.
+
+Bạn cần đặc biệt theo dõi Recall và F1-score của lớp Hired.
+Giai đoạn 5: Lưu mô hình
+Sau khi lựa chọn được mô hình tốt nhất:
+- Lưu mô hình bằng joblib.
+- Lưu danh sách thuộc tính đầu vào.
+- Lưu các quy tắc mã hóa dữ liệu.
+- Kiểm tra khả năng tải lại mô hình và dự đoán trên dữ liệu mới.
+Ví dụ cấu trúc:
+models/
+    decision_tree_model.pkl
+    feature_columns.pkl
+Kết quả mong đợi: Có một mô hình Decision Tree hoàn chỉnh, có thể nhận thông tin ứng viên mới và trả về kết quả dự đoán.
+5. Xây dựng website hỗ trợ HR
+Sau khi hoàn thành mô hình, bạn mới tích hợp vào website.
+
+Mình đề xuất sử dụng Flask vì bạn đang làm việc với Python và đã chuẩn bị môi trường Flask.
+5.1. Các chức năng chính
+Chức năng	Mô tả
+Đăng nhập	HR/Admin đăng nhập hệ thống
+Dashboard	Thống kê ứng viên và kết quả dự đoán
+Thêm ứng viên	Nhập thông tin ứng viên
+Dự đoán	Gửi dữ liệu đến mô hình Decision Tree
+Quản lý ứng viên	Xem danh sách ứng viên
+Chi tiết ứng viên	Xem thông tin và kết quả dự đoán
+Tìm kiếm	Tìm theo tên, email hoặc kết quả
+Xóa ứng viên	Xóa hồ sơ khỏi hệ thống
+5.2. Thiết kế giao diện nhập thông tin
+dribbble.com
+Form nhập thông tin cần có 6 trường tương ứng với mô hình:
+Thông tin ứng viên (minh họa)
+Trình độ học vấnĐại học
+Số năm kinh nghiệm3 năm
+Số công ty từng làm việc2 công ty
+Điểm phỏng vấn85
+Điểm kỹ năng90
+Điểm tính cách80
+Minh họa giao diện, không phải kết quả dự đoán thực tế
+Các giá trị trên chỉ là ví dụ minh họa. Khi triển khai thật, bạn phải kiểm tra miền giá trị và cách mã hóa chính xác từ bộ dữ liệu gốc.
+5.3. Kết quả dự đoán
+Sau khi HR nhấn nút dự đoán, website hiển thị:
+Kết quả phân loại ứng viên
+Hired – Dự đoán được tuyển
+Kết quả minh họa, không phải kết quả từ mô hình đã huấn luyện.
+
+Thông tin đánh giá
+- Thuật toán: Decision Tree.
+- Mô hình: Phiên bản đã huấn luyện.
+- Kết quả: Hired.
+- Trạng thái: Chờ HR xem xét.
+Mình khuyên bạn nên có trạng thái riêng như Chờ xem xét, Đã xem xét, Đạt vòng sơ tuyển, Không tiếp tục. Không nên tự động biến kết quả dự đoán thành quyết định tuyển dụng chính thức.
+6. Thiết kế cơ sở dữ liệu
+Website cần lưu thông tin ứng viên và kết quả dự đoán.
+
+Mình đề xuất sử dụng SQLite để đơn giản hóa việc triển khai.
+Bảng users
+Lưu thông tin tài khoản HR/Admin.
+Trường	Ý nghĩa
+id	Mã tài khoản
+username	Tên đăng nhập
+password	Mật khẩu đã mã hóa
+role	Quyền tài khoản
+Bảng candidates
+Lưu thông tin ứng viên.
+Trường	Ý nghĩa
+id	Mã ứng viên
+full_name	Họ tên
+email	Email
+phone	Số điện thoại
+education_level	Trình độ học vấn
+experience_years	Số năm kinh nghiệm
+previous_companies	Số công ty từng làm
+interview_score	Điểm phỏng vấn
+skill_score	Điểm kỹ năng
+personality_score	Điểm tính cách
+prediction_result	Kết quả dự đoán
+created_at	Ngày tạo hồ sơ
+Bạn có thể bổ sung review_status để lưu trạng thái HR xem xét.
+7. Cấu trúc thư mục dự án đề xuất
+Dựa trên cấu trúc dự án DecisionTree_Recruitment bạn đã tạo, mình đề xuất tổ chức như sau:
+DecisionTree_Recruitment/
+│
+├── .venv/
+│
+├── data/
+│   ├── raw/
+│   │   └── recruitment_data.csv
+│   │
+│   └── processed/
+│       ├── X_train.csv
+│       ├── X_test.csv
+│       ├── y_train.csv
+│       └── y_test.csv
+│
+├── notebooks/
+│   ├── 01_khao_sat_du_lieu.py
+│   ├── 02_tien_xu_ly_du_lieu.py
+│   ├── 03_chia_du_lieu.py
+│   ├── 04_xay_dung_mo_hinh.py
+│   ├── 05_danh_gia_mo_hinh.py
+│   └── 06_truc_quan_hoa_cay.py
+│
+├── models/
+│   ├── decision_tree_model.pkl
+│   └── feature_columns.pkl
+│
+├── database/
+│   └── recruitment.db
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── templates/
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── candidates.html
+│   ├── add_candidate.html
+│   └── candidate_detail.html
+│
+├── app.py
+├── config.py
+├── requirements.txt
+└── README.md
+Bạn không cần tạo tất cả file ngay lập tức. Chúng ta sẽ xây dựng từng phần và kiểm tra trước khi chuyển sang phần tiếp theo.
+8. Lộ trình thực hiện tổng thể
+Đây là thứ tự mình khuyên bạn thực hiện:
+1. Giai đoạn 1 – Khảo sát dữ liệu
+   Đã thực hiện phần lớn
+   Tải dữ liệu, kiểm tra cấu trúc, phân tích các thuộc tính và phân bố nhãn.
+2. Giai đoạn 2 – Tiền xử lý dữ liệu
+   Tiếp theo cần thực hiện
+   Chọn 6 thuộc tính, xử lý dữ liệu và chia tập Train/Test.
+3. Giai đoạn 3 – Xây dựng Decision Tree
+   
+   Huấn luyện mô hình, so sánh Gini và Entropy, điều chỉnh tham số.
+4. Giai đoạn 4 – Đánh giá mô hình
+   
+   Tính Accuracy, Precision, Recall, F1-score và Confusion Matrix.
+5. Giai đoạn 5 – Xây dựng website Flask
+   
+   Thiết kế giao diện HR, form nhập ứng viên, chức năng dự đoán và quản lý.
+6. Giai đoạn 6 – Tích hợp mô hình
+   
+   Kết nối Flask với mô hình đã lưu, kiểm tra dự đoán bằng dữ liệu mới.
+7. Giai đoạn 7 – Kiểm thử và hoàn thiện
+   
+   Kiểm thử chức năng, kiểm tra dữ liệu đầu vào, đánh giá kết quả và hoàn thiện báo cáo.
+9. Một số vấn đề cần lưu ý trong đồ án
+Có ba vấn đề mình muốn bạn hiểu rõ trước khi triển khai.
+
+Thứ nhất: Khả năng áp dụng cho nhiều ngành nghề.
+
+Bộ dữ liệu hiện tại không có thuộc tính ngành nghề hoặc vị trí ứng tuyển. Vì vậy, bạn có thể xây dựng website quản lý nhiều ứng viên, nhưng chưa thể khẳng định mô hình dự đoán tốt cho mọi ngành nghề.
+
+Nếu muốn mở rộng thực sự sang nhiều ngành, sau này cần dữ liệu tuyển dụng đại diện cho các ngành và vị trí khác nhau, đồng thời huấn luyện và kiểm chứng lại mô hình.
+
+Thứ hai: Chất lượng dữ liệu.
+
+Đây là dữ liệu tổng hợp, không phải dữ liệu tuyển dụng thực tế. Cần ghi rõ giới hạn này trong báo cáo. Đặc biệt, hãy kiểm tra xem nhãn HiringDecision có được tạo ra từ những quy tắc liên quan trực tiếp đến các thuộc tính đầu vào hay không. Nếu có, mô hình có thể học lại quy tắc tạo dữ liệu thay vì học được những yếu tố tuyển dụng có giá trị thực tế.
+
+Thứ ba: Tính công bằng.
+
+Không sử dụng kết quả mô hình như căn cứ duy nhất để loại ứng viên. HR cần xem xét hồ sơ và có quyền đưa ra đánh giá khác với dự đoán. Những thông tin như điểm tính cách cũng cần được đánh giá cẩn thận về độ tin cậy và tính phù hợp.
+10. Chốt phương án triển khai
+Mình đề xuất chúng ta thống nhất phương án sau:
+Hạng mục	Lựa chọn
+Đề tài	Dự đoán kết quả tuyển dụng
+Dữ liệu	Kaggle – Predicting Hiring Decisions in Recruitment Data
+Quy mô dữ liệu	1.500 bản ghi
+Đầu vào	6 thuộc tính
+Đầu ra	Hired / Not Hired
+Thuật toán	DecisionTreeClassifier
+Tiêu chí	Gini và Entropy
+Ngôn ngữ	Python
+Thư viện ML	Pandas, Scikit-learn
+Backend	Flask
+Frontend	HTML, CSS, JavaScript
+Database	SQLite
+Đối tượng sử dụng	HR/Admin
+Theo mình, bước tiếp theo chưa nên làm website ngay. Chúng ta cần hoàn thiện mô hình trước, vì mô hình là phần cốt lõi của đề tài.
+
+Mình muốn bạn đi theo thứ tự:
+1. Chốt 6 thuộc tính đầu vào.
+2. Hoàn thiện 02_tien_xu_ly_du_lieu.py.
+3. Hoàn thiện 03_chia_du_lieu.py.
+4. Xây dựng và đánh giá Decision Tree.
+5. Sau khi mô hình hoạt động ổn định mới bắt đầu Flask.
+Như vậy, cả phần thuật toán AI và phần ứng dụng website đều có nội dung rõ ràng để trình bày, bảo vệ trước giảng viên.
+
+Định hướng này kế thừa trạng thái dự án và dữ liệu bạn đã chuẩn bị trước đó. 
+Nếu bạn muốn, tôi có thể:
+- Explain the significance of recruitment outcomes in the data
+- Describe factors that might influence recruitment success rates
+- Suggest next steps for analyzing recruitment data trends

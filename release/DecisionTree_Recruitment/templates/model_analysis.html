@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% set active_nav = "model_analysis" %}
+
+{% block title %}Phân tích &amp; Minh bạch mô hình AI — DecisionTree_Recruitment{% endblock %}
+{% block page_id %}model_analysis{% endblock %}
+{% block skip_text %}Bỏ qua điều hướng, tới báo cáo minh bạch mô hình{% endblock %}
+{% block topbar_title %}Phân tích &amp; Minh bạch mô hình AI{% endblock %}
+
+{% block topbar_right %}
+  <span class="demo-env-tag">{{ analysis.decision_status }}</span>
+{% endblock %}
+
+{% block content %}
+  {% set info = analysis.model_info %}
+  {% set ds = analysis.dataset_stats %}
+  {% set cm_hist = analysis.confusion_matrix_historical %}
+  {% set cm_cv = analysis.confusion_matrix_outer_cv %}
+  {% set fs08 = analysis.fs08_note %}
+
+  <div class="page-header">
+    <div>
+      <h2>Báo cáo kỹ thuật mô hình Decision Tree V1 (Chỉ đọc)</h2>
+      <p class="page-subtitle">Toàn bộ số liệu được khóa theo <code>models/model_metadata.json</code> và <code>reports/BAO_CAO_TONG_HOP_MO_HINH_AI.md</code>.</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge badge--hired">Quyết định: {{ analysis.decision_status }}</span>
+    </div>
+  </div>
+
+  <div class="banner banner--warning" role="note">
+    <div>
+      <div class="banner-title">Giới hạn dữ liệu &amp; Nguyên tắc diễn giải chỉ số</div>
+      <div>
+        Tập dữ liệu gốc gồm <strong>{{ ds.total }} mẫu mô phỏng</strong> (<code>0</code> Not Hired: <code>{{ ds.not_hired }}</code> = {{ ds.not_hired_pct }}; <code>1</code> Hired: <code>{{ ds.hired }}</code> = {{ ds.hired_pct }}), chia phân tầng 80/20 thành <strong>Train ({{ ds.train_total }} mẫu)</strong> và <strong>Test lịch sử ({{ ds.test_total }} mẫu)</strong>.
+        Tập Test {{ ds.test_total }} mẫu đã được xem qua nhiều vòng V1 nên chỉ mang tính tham khảo; <strong>5-Fold Outer CV</strong> trên Train phản ánh khả năng tổng quát hóa ngoài mẫu.
+        Đối chứng <strong>{{ fs08.code }}</strong> (<code>F1 {{ fs08.f1 }}</code>): {{ fs08.note }}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2--asymmetric">
+    <section class="card" aria-labelledby="configTitle">
+      <div class="card-header">
+        <div>
+          <h3 id="configTitle" class="card-title">Cấu hình mô hình {{ info.model_version }} đã đóng băng</h3>
+          <p class="card-subtitle">Tệp chuẩn: <code>{{ info.model_path }}</code></p>
+        </div>
+        <span class="badge badge--primary">scikit-learn {{ info.sklearn_version }}</span>
+      </div>
+
+      <div class="kv-grid kv-grid--2">
+        <div class="kv-item">
+          <div class="kv-label">Thuật toán &amp; Tiêu chí</div>
+          <div class="kv-value kv-value--sm">{{ info.estimator }} &middot; {{ info.criterion }}</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Độ sâu &amp; Số nút lá</div>
+          <div class="kv-value kv-value--sm">max_depth = {{ info.max_depth }} &middot; {{ info.leaves }} nút lá</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Cân bằng lớp &amp; Lá tối thiểu</div>
+          <div class="kv-value kv-value--sm">class_weight = {{ info.class_weight }} &middot; min_samples_leaf = {{ info.min_samples_leaf }}</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Tách nhánh &amp; Tái lập</div>
+          <div class="kv-value kv-value--sm">splitter = {{ info.splitter }} &middot; random_state = {{ info.random_state }}</div>
+        </div>
+      </div>
+
+      <p class="form-hint mt-3">
+        <strong>6 đầu vào int64:</strong> <code>EducationLevel</code> (1–4, mã gốc chưa xác minh tên bằng cấp), <code>ExperienceYears</code> (0–15), <code>PreviousCompanies</code> (1–5), <code>InterviewScore</code> (0–100), <code>SkillScore</code> (0–100), <code>PersonalityScore</code> (0–100).
+      </p>
+      <p class="form-hint mt-3">
+        <strong>SHA-256:</strong> <code>{{ info.sha256 }}</code>
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="cmTitle">
+      <div class="card-header">
+        <div>
+          <h3 id="cmTitle" class="card-title">Ma trận nhầm lẫn V1 — Test lịch sử ({{ ds.test_total }} mẫu)</h3>
+          <p class="card-subtitle">Tập Test: {{ ds.test_neg }} mẫu lớp 0 (Not Hired) và {{ ds.test_pos }} mẫu lớp 1 (Hired)</p>
+        </div>
+      </div>
+
+      <div class="confusion-grid">
+        <div class="cm-cell cm-cell--good">
+          <div class="cm-num">{{ cm_hist.tn }}</div>
+          <div class="cm-label">TN (Đúng Not Hired)</div>
+        </div>
+        <div class="cm-cell cm-cell--err">
+          <div class="cm-num">{{ cm_hist.fp }}</div>
+          <div class="cm-label">FP (Báo nhầm Hired)</div>
+        </div>
+        <div class="cm-cell cm-cell--err">
+          <div class="cm-num">{{ cm_hist.fn }}</div>
+          <div class="cm-label">FN (Bỏ sót Hired)</div>
+        </div>
+        <div class="cm-cell cm-cell--good">
+          <div class="cm-num">{{ cm_hist.tp }}</div>
+          <div class="cm-label">TP (Đúng Hired)</div>
+        </div>
+      </div>
+
+      <p class="form-hint mt-3">
+        Trên 5-Fold Outer CV ({{ ds.train_total }} mẫu Train), V1 đạt <code>TN={{ cm_cv.tn }}, FP={{ cm_cv.fp }}, FN={{ cm_cv.fn }}, TP={{ cm_cv.tp }}</code> (Recall lớp Hired đạt <strong>{{ cm_cv.recall_hired_pct }}</strong>).
+      </p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="metricsTableTitle">
+    <div class="card-header">
+      <div>
+        <h3 id="metricsTableTitle" class="card-title">So sánh hiệu năng xác minh: Historical Test ({{ ds.test_total }}) vs 5-Fold Outer CV ({{ ds.train_total }})</h3>
+        <p class="card-subtitle">Tách biệt rõ bối cảnh đánh giá để tránh nhầm lẫn giữa tập Test lịch sử và 5 fold trên Train (V1 cố định, V2 chọn mô hình trong từng fold)</p>
+      </div>
+    </div>
+
+    <p class="table-hint">Vuốt ngang trong bảng để xem các cột còn lại.</p>
+    <div class="table-responsive" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Bối cảnh đánh giá</th>
+            <th class="num-col">Accuracy</th>
+            <th class="num-col">Precision (Hired)</th>
+            <th class="num-col">Recall (Hired)</th>
+            <th class="num-col">F1 Hired</th>
+            <th class="num-col">Balanced Acc</th>
+            <th class="num-col">Macro F1</th>
+            <th class="num-col">Train F1</th>
+            <th>TN / FP / FN / TP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in analysis.comparison_rows %}
+            <tr{% if row.is_primary %} class="is-primary-row"{% endif %}>
+              <td>
+                {% if row.is_primary %}<strong>{{ row.label }}</strong>{% else %}{{ row.label }}{% endif %}
+              </td>
+              <td class="num-col">{{ row.accuracy }}</td>
+              <td class="num-col">{{ row.precision }}</td>
+              <td class="num-col">{{ row.recall }}</td>
+              <td class="num-col">
+                {% if row.is_primary %}<strong>{{ row.f1_hired }}</strong>{% else %}{{ row.f1_hired }}{% endif %}
+              </td>
+              <td class="num-col">{{ row.balanced_acc }}</td>
+              <td class="num-col">{{ row.macro_f1 }}</td>
+              <td class="num-col">{{ row.train_f1 }}</td>
+              <td><code>{{ row.cm_summary }}</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="fiTitle">
+    <div class="card-header">
+      <div>
+        <h3 id="fiTitle" class="card-title">Mức độ quan trọng đặc trưng (Feature Importance — V1)</h3>
+        <p class="card-subtitle">Tổng mức đóng góp giảm bất định Entropy của 6 thuộc tính đầu vào (tổng = 100%)</p>
+      </div>
+    </div>
+    <div id="featureImportanceBars" class="bar-list">
+      {% for item in analysis.feature_importance %}
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">{{ item.label_vi }} <span class="kv-code">({{ item.name }})</span></span>
+            <span class="bar-item-val">{{ item.pct }}</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill" max="100" value="{{ item.width_pct }}"></progress>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="figuresTitle">
+    <div class="card-header">
+      <div>
+        <h3 id="figuresTitle" class="card-title">Biểu đồ nghiên cứu trực quan (Kho V1/V2 đóng băng)</h3>
+        <p class="card-subtitle">4 tệp PNG nội bộ phục vụ qua thư mục tĩnh của Flask</p>
+      </div>
+    </div>
+
+    <div class="figure-grid">
+      {% for fig in analysis.figures %}
+        <figure class="figure-card m-0">
+          <div class="figure-img-wrap">
+            <img src="{{ url_for('static', filename=fig.filename) }}" alt="{{ fig.alt }}" />
+          </div>
+          <figcaption class="figure-caption">
+            <strong>{{ fig.title }}</strong>
+            {{ fig.caption }}
+            {% if fig.open_full %}
+              <a href="{{ url_for('static', filename=fig.filename) }}" target="_blank" rel="noopener">Mở ảnh lớn</a>
+            {% endif %}
+          </figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block footer_right %}
+  <span>Nguồn số liệu: models/model_metadata.json &amp; reports/BAO_CAO_TONG_HOP_MO_HINH_AI.md</span>
+{% endblock %}

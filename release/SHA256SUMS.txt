@@ -1,0 +1,12 @@
+# DecisionTree_Recruitment — Phase 15 Official SHA-256 Checksums
+# Generated: 2026-12-19 | AI V1 Status: KEEP V1 · CONDITIONAL READY
+# Verification (PowerShell): Get-FileHash <path> -Algorithm SHA256
+# Verification (Linux/macOS): sha256sum -c release/SHA256SUMS.txt
+
+a5ca4e3107223c05f02075975abad4991ece4559195b67cc3076249be191490f  models/decision_tree_entropy_sk172.pkl
+eeb5bcfb127174a0af526fe0b66ddcc04d403ff532e8cd2f3ca5f94ddc779267  models/model_metadata.json
+282faa349f5e6a817c347209502be41212d2eb2b4985bfd5c45ce3308221f68a  data/raw/recruitment_data.csv
+94ab66200825e74f2b47370ee019331c391fc8885880dbd70762c07a2d2ffe85  ai_model.py
+87af092a60f5af82dcd41337af6faf57ecd50176d185b5e585070d18dc8e858c  docs/web_design/database/schema.sql
+f9eaf0461fc8642799e9cb8106100f2ff9cca79cc2561bab835314f04da83525  release/DecisionTree_Recruitment_Final.zip
+a5ca4e3107223c05f02075975abad4991ece4559195b67cc3076249be191490f  release/DecisionTree_Recruitment/models/decision_tree_entropy_sk172.pkl

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân tích &amp; Minh bạch mô hình AI — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-page="model_analysis">
+  <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, tới báo cáo minh bạch mô hình</a>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <span>DecisionTree HR</span>
+          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Đóng menu điều hướng">&times;</button>
+        </div>
+        <p class="sidebar-brand-sub">Demo Học thuật · V1 Entropy</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu chức năng">
+        <div class="nav-section-label">Không gian HR</div>
+        <a class="nav-link" href="dashboard.html">Tổng quan hệ thống</a>
+        <a class="nav-link" href="candidate_new.html">Nhập hồ sơ &amp; Dự đoán</a>
+        <a class="nav-link" href="candidates.html">Danh sách hồ sơ</a>
+        <div class="nav-section-label">Minh bạch mô hình</div>
+        <a class="nav-link is-active" href="model_analysis.html" aria-current="page">Phân tích mô hình AI</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="sidebarUserName" class="user-pill-name">hr_demo</span>
+          <span id="sidebarUserRole" class="user-pill-role">HR</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn--ghost-dark btn--sm full-width">
+          Đăng xuất (Về Login)
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-controls="appSidebar"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            &#9776;
+          </button>
+          <h1 class="topbar-title">Phân tích &amp; Minh bạch mô hình AI</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-env-tag">KEEP V1 · CONDITIONAL READY</span>
+        </div>
+      </header>
+
+      <main id="mainContent" class="page-content">
+        <div class="page-header">
+          <div>
+            <h2>Báo cáo kỹ thuật mô hình Decision Tree V1 (Chỉ đọc)</h2>
+            <p class="page-subtitle">Toàn bộ số liệu được khóa theo <code>models/model_metadata.json</code> và <code>reports/BAO_CAO_TONG_HOP_MO_HINH_AI.md</code>.</p>
+          </div>
+          <div class="page-actions">
+            <span class="badge badge--hired">Quyết định: KEEP V1 · CONDITIONAL READY</span>
+          </div>
+        </div>
+
+        <div class="banner banner--warning" role="note">
+          <div>
+            <div class="banner-title">Giới hạn dữ liệu &amp; Nguyên tắc diễn giải chỉ số</div>
+            <div>
+              Tập dữ liệu gốc gồm <strong>1.500 mẫu mô phỏng</strong> (<code>0</code> Not Hired: <code>1.035</code> = 69,0%; <code>1</code> Hired: <code>465</code> = 31,0%), chia phân tầng 80/20 thành <strong>Train (1.200 mẫu)</strong> và <strong>Test lịch sử (300 mẫu)</strong>.
+              Tập Test 300 mẫu đã được xem qua nhiều vòng V1 nên chỉ mang tính tham khảo; <strong>5-Fold Outer CV</strong> trên Train phản ánh khả năng tổng quát hóa ngoài mẫu. Đối chứng FS08 (<code>F1 82,71%</code>) có chứa <code>RecruitmentStrategy</code>, không phải hiệu năng mô hình web 6 trường.
+            </div>
+          </div>
+        </div>
+
+        <!-- Config & Confusion Matrix -->
+        <div class="grid-2--asymmetric">
+          <section class="card" aria-labelledby="configTitle">
+            <div class="card-header">
+              <div>
+                <h3 id="configTitle" class="card-title">Cấu hình mô hình V1 đã đóng băng</h3>
+                <p class="card-subtitle">Tệp chuẩn: <code>models/decision_tree_entropy_sk172.pkl</code></p>
+              </div>
+              <span class="badge badge--primary">scikit-learn 1.7.2</span>
+            </div>
+
+            <div class="kv-grid kv-grid--2">
+              <div class="kv-item">
+                <div class="kv-label">Thuật toán &amp; Tiêu chí</div>
+                <div class="kv-value kv-value--sm">DecisionTreeClassifier · entropy</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Độ sâu &amp; Số nút lá</div>
+                <div class="kv-value kv-value--sm">max_depth = 7 · 72 nút lá</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Cân bằng lớp &amp; Lá tối thiểu</div>
+                <div class="kv-value kv-value--sm">class_weight = balanced · min_samples_leaf = 5</div>
+              </div>
+              <div class="kv-item">
+                <div class="kv-label">Tách nhánh &amp; Tái lập</div>
+                <div class="kv-value kv-value--sm">splitter = best · random_state = 42</div>
+              </div>
+            </div>
+
+            <p class="form-hint mt-3">
+              <strong>6 đầu vào int64:</strong> <code>EducationLevel</code> (1–4, mã gốc chưa xác minh tên bằng cấp), <code>ExperienceYears</code> (0–15), <code>PreviousCompanies</code> (1–5), <code>InterviewScore</code> (0–100), <code>SkillScore</code> (0–100), <code>PersonalityScore</code> (0–100).
+            </p>
+          </section>
+
+          <section class="card" aria-labelledby="cmTitle">
+            <div class="card-header">
+              <div>
+                <h3 id="cmTitle" class="card-title">Ma trận nhầm lẫn V1 — Test lịch sử (300 mẫu)</h3>
+                <p class="card-subtitle">Tập Test: 207 mẫu lớp 0 (Not Hired) và 93 mẫu lớp 1 (Hired)</p>
+              </div>
+            </div>
+
+            <div class="confusion-grid">
+              <div class="cm-cell cm-cell--good">
+                <div class="cm-num">159</div>
+                <div class="cm-label">TN (Đúng Not Hired)</div>
+              </div>
+              <div class="cm-cell cm-cell--err">
+                <div class="cm-num">48</div>
+                <div class="cm-label">FP (Báo nhầm Hired)</div>
+              </div>
+              <div class="cm-cell cm-cell--err">
+                <div class="cm-num">48</div>
+                <div class="cm-label">FN (Bỏ sót Hired)</div>
+              </div>
+              <div class="cm-cell cm-cell--good">
+                <div class="cm-num">45</div>
+                <div class="cm-label">TP (Đúng Hired)</div>
+              </div>
+            </div>
+
+            <p class="form-hint mt-3">
+              Trên 5-Fold Outer CV (1.200 mẫu Train), V1 đạt <code>TN=552, FP=276, FN=146, TP=226</code> (Recall lớp Hired đạt <strong>60,77%</strong>).
+            </p>
+          </section>
+        </div>
+
+        <!-- Metrics Separation Table -->
+        <section class="card" aria-labelledby="metricsTableTitle">
+          <div class="card-header">
+            <div>
+              <h3 id="metricsTableTitle" class="card-title">So sánh hiệu năng xác minh: Historical Test (300) vs 5-Fold Outer CV (1.200)</h3>
+              <p class="card-subtitle">Tách biệt rõ bối cảnh đánh giá để tránh nhầm lẫn giữa tập Test lịch sử và 5 fold trên Train (V1 cố định, V2 chọn mô hình trong từng fold)</p>
+            </div>
+          </div>
+
+          <p class="table-hint">Vuốt ngang trong bảng để xem các cột còn lại.</p>
+          <div class="table-responsive" tabindex="0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bối cảnh đánh giá</th>
+                  <th class="num-col">Accuracy</th>
+                  <th class="num-col">Precision (Hired)</th>
+                  <th class="num-col">Recall (Hired)</th>
+                  <th class="num-col">F1 Hired</th>
+                  <th class="num-col">Balanced Acc</th>
+                  <th class="num-col">Macro F1</th>
+                  <th class="num-col">Train F1</th>
+                  <th>TN / FP / FN / TP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>V1 — Test lịch sử (300 mẫu)</strong></td>
+                  <td class="num-col">68,00%</td>
+                  <td class="num-col">48,39%</td>
+                  <td class="num-col">48,39%</td>
+                  <td class="num-col"><strong>48,39%</strong></td>
+                  <td class="num-col">62,60%</td>
+                  <td class="num-col">62,60%</td>
+                  <td class="num-col">69,97%</td>
+                  <td><code>159 / 48 / 48 / 45</code></td>
+                </tr>
+                <tr>
+                  <td><strong>V1 — 5-Fold Outer CV (1.200 mẫu Train)</strong></td>
+                  <td class="num-col">64,83%</td>
+                  <td class="num-col">45,26%</td>
+                  <td class="num-col">60,77%</td>
+                  <td class="num-col"><strong>51,76% &plusmn; 3,34%</strong></td>
+                  <td class="num-col">63,72%</td>
+                  <td class="num-col">62,02%</td>
+                  <td class="num-col">70,21%</td>
+                  <td><code>552 / 276 / 146 / 226</code></td>
+                </tr>
+                <tr>
+                  <td>V2 — 5-Fold Outer CV (đối chứng)</td>
+                  <td class="num-col">67,17%</td>
+                  <td class="num-col">48,26%</td>
+                  <td class="num-col">51,90%</td>
+                  <td class="num-col">49,79% &plusmn; 5,19%</td>
+                  <td class="num-col">62,96%</td>
+                  <td class="num-col">62,65%</td>
+                  <td class="num-col">66,33%</td>
+                  <td><code>613 / 215 / 179 / 193</code></td>
+                </tr>
+                <tr>
+                  <td>V2 Post7 — Test lịch sử (sâu 3, 6 lá)</td>
+                  <td class="num-col">69,67%</td>
+                  <td class="num-col">51,22%</td>
+                  <td class="num-col">45,16%</td>
+                  <td class="num-col">48,00%</td>
+                  <td class="num-col">62,92%</td>
+                  <td class="num-col">63,29%</td>
+                  <td class="num-col">57,99%</td>
+                  <td><code>167 / 40 / 51 / 42</code></td>
+                </tr>
+                <tr>
+                  <td>Dummy đa số (Test 300 mẫu)</td>
+                  <td class="num-col">69,00%</td>
+                  <td class="num-col">0,00%</td>
+                  <td class="num-col">0,00%</td>
+                  <td class="num-col">0,00%</td>
+                  <td class="num-col">50,00%</td>
+                  <td class="num-col">40,83%</td>
+                  <td class="num-col">0,00%</td>
+                  <td><code>207 / 0 / 93 / 0</code></td>
+                </tr>
+                <tr>
+                  <td>Baseline Entropy không giới hạn (sâu 21, 269 lá)</td>
+                  <td class="num-col">68,67%</td>
+                  <td class="num-col">49,43%</td>
+                  <td class="num-col">46,24%</td>
+                  <td class="num-col">47,78%</td>
+                  <td class="num-col">62,49%</td>
+                  <td class="num-col">62,70%</td>
+                  <td class="num-col">100,00%</td>
+                  <td><code>163 / 44 / 50 / 43</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Feature Importance -->
+        <section class="card" aria-labelledby="fiTitle">
+          <div class="card-header">
+            <div>
+              <h3 id="fiTitle" class="card-title">Mức độ quan trọng đặc trưng (Feature Importance — V1)</h3>
+              <p class="card-subtitle">Tổng mức đóng góp giảm bất định Entropy của 6 thuộc tính đầu vào (tổng = 100%)</p>
+            </div>
+          </div>
+          <div id="featureImportanceBars" class="bar-list"></div>
+        </section>
+
+        <!-- 4 Local PNG Research Charts -->
+        <section class="card" aria-labelledby="figuresTitle">
+          <div class="card-header">
+            <div>
+              <h3 id="figuresTitle" class="card-title">Biểu đồ nghiên cứu trực quan (Sao chép nguyên bản từ kho V1/V2)</h3>
+              <p class="card-subtitle">4 tệp PNG nội bộ tại <code>prototype/web/assets/images/</code></p>
+            </div>
+          </div>
+
+          <div class="figure-grid">
+            <figure class="figure-card m-0">
+              <div class="figure-img-wrap">
+                <img src="assets/images/ty_le_nhan.png" alt="Biểu đồ tỷ lệ nhãn Hired theo nhóm đặc trưng và chiến lược tuyển" />
+              </div>
+              <figcaption class="figure-caption">
+                <strong>1. Tỷ lệ nhãn Hired theo đặc trưng (ty_le_nhan.png)</strong>
+                Minh họa phân bố nhãn lớp 1 trên tập dữ liệu mô phỏng (bao gồm đối chứng bối cảnh RecruitmentStrategy).
+              </figcaption>
+            </figure>
+
+            <figure class="figure-card m-0">
+              <div class="figure-img-wrap">
+                <img src="assets/images/muc_do_quan_trong.png" alt="Biểu đồ mức độ quan trọng của 6 đặc trưng trong mô hình V1" />
+              </div>
+              <figcaption class="figure-caption">
+                <strong>2. Mức độ quan trọng 6 thuộc tính V1 (muc_do_quan_trong.png)</strong>
+                SkillScore (26,38%) và InterviewScore (21,68%) đóng góp lớn nhất vào phân nhánh của cây Entropy.
+              </figcaption>
+            </figure>
+
+            <figure class="figure-card m-0">
+              <div class="figure-img-wrap">
+                <img src="assets/images/learning_curve.png" alt="Đường học Learning Curve so sánh Train và Validation theo kích thước mẫu" />
+              </div>
+              <figcaption class="figure-caption">
+                <strong>3. Đường học Learning Curve 3-Fold (learning_curve.png)</strong>
+                Khi tăng mẫu Train từ 160 lên 800, khoảng cách F1 Train–Validation của V1 giảm từ 0,2832 xuống 0,2128.
+              </figcaption>
+            </figure>
+
+            <figure class="figure-card m-0">
+              <div class="figure-img-wrap">
+                <img src="assets/images/cay_quyet_dinh.png" alt="Các nhánh đầu của cây Entropy V1 đến độ sâu 3" />
+              </div>
+              <figcaption class="figure-caption">
+                <strong>4. Cấu trúc cây quyết định V1 (cay_quyet_dinh.png)</strong>
+                Ảnh chỉ hiển thị đến độ sâu 3. Cây đầy đủ sâu 7, có 72 lá. Nút gốc tách tại <code>EducationLevel &le; 2,5</code> theo mã gốc. <a href="assets/images/cay_quyet_dinh.png" target="_blank" rel="noopener">Mở ảnh lớn</a>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>DecisionTree_Recruitment · Giai đoạn thiết kế 07–10 (Offline UI Prototype)</span>
+        <span>Nguồn số liệu: models/model_metadata.json &amp; reports/BAO_CAO_TONG_HOP_MO_HINH_AI.md</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

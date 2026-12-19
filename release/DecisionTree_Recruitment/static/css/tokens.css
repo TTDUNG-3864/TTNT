@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Design System Tokens — DecisionTree_Recruitment (Modern Enterprise HR Light)
+   Source of truth: docs/web_design/00_SHARED_CONTRACT.md §6
+   Zero external CDN or web fonts. System UI font stack only.
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+
+  /* Typography Colors */
+  --color-text: #0F172A;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748B;
+
+  /* Brand & Accent (Indigo / Navy) */
+  --color-primary: #3730A3;
+  --color-primary-hover: #312E81;
+  --color-primary-active: #1E1B4B;
+  --color-primary-soft: #EEF2FF;
+  --color-primary-border: #C7D2FE;
+  --color-navy: #0F172A;
+  --color-navy-soft: #1E293B;
+
+  /* AI Simulated Label Tokens (Independent from HR Review) */
+  --color-hired-bg: #ECFDF5;
+  --color-hired-text: #065F46;
+  --color-hired-border: #A7F3D0;
+
+  --color-not-hired-bg: #F1F5F9;
+  --color-not-hired-text: #334155;
+  --color-not-hired-border: #CBD5E1;
+
+  /* HR Review Status Tokens */
+  --color-review-pending-bg: #FFFBEB;
+  --color-review-pending-text: #92400E;
+  --color-review-pending-border: #FDE68A;
+
+  --color-review-reviewed-bg: #EFF6FF;
+  --color-review-reviewed-text: #1E40AF;
+  --color-review-reviewed-border: #BFDBFE;
+
+  --color-review-shortlisted-bg: #ECFDF5;
+  --color-review-shortlisted-text: #065F46;
+  --color-review-shortlisted-border: #A7F3D0;
+
+  --color-review-rejected-bg: #FEF2F2;
+  --color-review-rejected-text: #991B1B;
+  --color-review-rejected-border: #FECACA;
+
+  /* Semantic Feedback */
+  --color-warning-bg: #FFFBEB;
+  --color-warning-text: #92400E;
+  --color-warning-border: #FCD34D;
+
+  --color-info-bg: #EFF6FF;
+  --color-info-text: #1E3A8A;
+  --color-info-border: #BFDBFE;
+
+  --color-danger: #B91C1C;
+  --color-danger-hover: #991B1B;
+  --color-danger-bg: #FEF2F2;
+  --color-danger-border: #FECACA;
+
+  --color-success: #065F46;
+  --color-success-bg: #ECFDF5;
+  --color-success-border: #A7F3D0;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+
+  /* Radii & Elevation (Restrained Enterprise) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+  --content-max-width: 1240px;
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(55, 48, 163, 0.28);
+  --transition-fast: 150ms ease;
+}

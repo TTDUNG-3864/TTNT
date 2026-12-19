@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% set active_nav = "candidates" %}
+
+{% block title %}Danh sách hồ sơ mô phỏng — DecisionTree_Recruitment{% endblock %}
+{% block page_id %}candidates{% endblock %}
+{% block skip_text %}Bỏ qua điều hướng, tới danh sách hồ sơ{% endblock %}
+{% block topbar_title %}Danh sách hồ sơ mô phỏng{% endblock %}
+
+{% block topbar_right %}
+  <span class="demo-env-tag">Flask + SQLite &middot; Dữ liệu mô phỏng</span>
+  <a class="btn btn--primary btn--sm" href="{{ url_for('candidates.new_candidate') }}">+ Thêm hồ sơ</a>
+{% endblock %}
+
+{% block content %}
+  {% set total_filtered = pagination.total_filtered %}
+  {% set start_idx = ((pagination.page - 1) * pagination.per_page + 1) if total_filtered > 0 else 0 %}
+  {% set end_idx = ((pagination.page - 1) * pagination.per_page + (items | length)) if total_filtered > 0 else 0 %}
+
+  <div class="page-header">
+    <div>
+      <h2>Quản lý &amp; Tra cứu hồ sơ mô phỏng</h2>
+      <p class="page-subtitle">Tìm theo mã hoặc tên giả lập. Sắp xếp hồ sơ mới nhất trước, {{ pagination.per_page }} dòng mỗi trang.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--primary" href="{{ url_for('candidates.new_candidate') }}">+ Nhập hồ sơ mới</a>
+    </div>
+  </div>
+
+  <section class="card" aria-label="Bộ lọc và bảng hồ sơ">
+    <form id="filterForm" method="get" action="{{ url_for('candidates.list_candidates') }}" class="filter-bar">
+      <div class="form-group mb-0">
+        <label class="form-label" for="filterSearch">Tìm theo mã hoặc tên giả lập</label>
+        <input
+          type="search"
+          id="filterSearch"
+          name="q"
+          maxlength="100"
+          value="{{ filters.q }}"
+          class="form-control"
+          placeholder="Nhập UV-0001 hoặc tên..."
+        />
+      </div>
+
+      <div class="form-group mb-0">
+        <label class="form-label" for="filterPredictedLabel">Lọc nhãn AI mô phỏng</label>
+        <select id="filterPredictedLabel" name="predicted_label" class="form-control">
+          <option value=""{% if filters.predicted_label == '' %} selected{% endif %}>Tất cả nhãn (0 &amp; 1)</option>
+          <option value="1"{% if filters.predicted_label == '1' %} selected{% endif %}>Hired (1)</option>
+          <option value="0"{% if filters.predicted_label == '0' %} selected{% endif %}>Not Hired (0)</option>
+        </select>
+      </div>
+
+      <div class="form-group mb-0">
+        <label class="form-label" for="filterReviewStatus">Lọc trạng thái HR</label>
+        <select id="filterReviewStatus" name="review_status" class="form-control">
+          <option value=""{% if filters.review_status == '' %} selected{% endif %}>Tất cả trạng thái</option>
+          {% for status_key, status_label in REVIEW_STATUS_META.items() %}
+            <option value="{{ status_key }}"{% if filters.review_status == status_key %} selected{% endif %}>{{ status_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" id="applyFiltersBtn" class="btn btn--primary">Lọc</button>
+        <a id="clearFiltersBtn" href="{{ url_for('candidates.list_candidates') }}" class="btn btn--secondary">Đặt lại lọc</a>
+      </div>
+    </form>
+
+    <p class="table-hint">Vuốt ngang trong bảng để xem các cột còn lại.</p>
+    <div class="table-responsive" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã hồ sơ</th>
+            <th>Tên hiển thị giả lập</th>
+            <th class="num-col">Tóm tắt (HV / KN / Skill)</th>
+            <th>Nhãn AI mô phỏng</th>
+            <th>Trạng thái HR</th>
+            <th>Cập nhật</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="candidatesTableBody">
+          {% if not items %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">Không tìm thấy hồ sơ nào khớp bộ lọc hiện tại.</div>
+              </td>
+            </tr>
+          {% else %}
+            {% for item in items %}
+              <tr>
+                <td><span class="code-chip">{{ item.candidate_code }}</span></td>
+                <td><strong>{{ item.display_name }}</strong></td>
+                <td class="num-col">Mã {{ item.education_level }} &middot; {{ item.experience_years }} năm &middot; {{ item.skill_score }} đ</td>
+                <td>
+                  {% if item.predicted_label == 1 %}
+                    <span class="badge badge--hired">Hired (1)</span>
+                  {% else %}
+                    <span class="badge badge--not-hired">Not Hired (0)</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge badge--{{ item.review_status }}">{{ item.review_status | review_status_label }}</span>
+                </td>
+                <td>{{ item.updated_at | format_dt_vi }}</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="btn btn--secondary btn--sm" href="{{ url_for('candidates.candidate_detail', candidate_id=item.id) }}">Chi tiết</a>
+                    {% if item.can_delete %}
+                      <button
+                        type="button"
+                        class="btn btn--danger-outline btn--sm js-delete-btn"
+                        data-delete-url="{{ url_for('candidates.delete_candidate', candidate_id=item.id) }}"
+                        data-code="{{ item.candidate_code }}"
+                      >Xóa</button>
+                    {% else %}
+                      <button
+                        type="button"
+                        class="btn btn--secondary btn--sm"
+                        disabled
+                        title="Tài khoản HR chỉ xóa hồ sơ do chính mình tạo"
+                      >Khóa xóa</button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div id="candidatesCountInfo">
+        Hiển thị {{ start_idx }}–{{ end_idx }} trên tổng {{ total_filtered }} hồ sơ phù hợp (tổng kho: {{ pagination.total_all }}).
+      </div>
+      <div id="paginationControls" class="pagination-controls">
+        {% if pagination.page > 1 %}
+          <a
+            id="prevPageBtn"
+            class="btn btn--secondary btn--sm"
+            href="{{ url_for('candidates.list_candidates', q=filters.q, predicted_label=filters.predicted_label, review_status=filters.review_status, page=pagination.page - 1) }}"
+          >Trang trước</a>
+        {% else %}
+          <button type="button" id="prevPageBtn" class="btn btn--secondary btn--sm" disabled>Trang trước</button>
+        {% endif %}
+
+        <span>Trang <strong>{{ pagination.page }}</strong> / {{ pagination.total_pages }}</span>
+
+        {% if pagination.page < pagination.total_pages %}
+          <a
+            id="nextPageBtn"
+            class="btn btn--secondary btn--sm"
+            href="{{ url_for('candidates.list_candidates', q=filters.q, predicted_label=filters.predicted_label, review_status=filters.review_status, page=pagination.page + 1) }}"
+          >Trang sau</a>
+        {% else %}
+          <button type="button" id="nextPageBtn" class="btn btn--secondary btn--sm" disabled>Trang sau</button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block modals %}
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalBody" aria-hidden="true">
+    <div class="modal-dialog">
+      <h2 id="confirmModalTitle" class="modal-title">Xác nhận xóa hồ sơ</h2>
+      <p id="confirmModalBody" class="modal-body"></p>
+      <form id="confirmDeleteForm" method="post" action="">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="modal-actions">
+          <button type="button" id="confirmModalCancel" class="btn btn--secondary">Hủy</button>
+          <button type="submit" id="confirmModalAccept" class="btn btn--danger">Xóa hồ sơ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block footer_right %}
+  <span>Phân quyền xóa: Admin xóa mọi hồ sơ; HR chỉ xóa hồ sơ do mình tạo</span>
+{% endblock %}

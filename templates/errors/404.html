@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Không tìm thấy — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body data-page="error">
+  <a class="skip-link" href="#mainContent">Bỏ qua tới thông báo lỗi</a>
+
+  <main id="mainContent" class="auth-layout">
+    <section class="auth-card error-card" aria-labelledby="errorTitle">
+      <span class="error-code-badge">HTTP 404</span>
+      <h1 id="errorTitle" class="card-title login-heading">{{ error_title or 'Không tìm thấy trang hoặc hồ sơ' }}</h1>
+      <p class="page-subtitle mt-3">
+        {{ error_message or 'Đường dẫn hoặc hồ sơ bạn yêu cầu không tồn tại hoặc đã bị xóa khỏi hệ thống.' }}
+      </p>
+
+      <div class="empty-actions">
+        {% if current_user is defined and current_user %}
+          <a class="btn btn--primary" href="{{ url_for('dashboard.index') }}">Về Dashboard HR</a>
+          <a class="btn btn--secondary" href="{{ url_for('candidates.list_candidates') }}">Danh sách hồ sơ</a>
+        {% else %}
+          <a class="btn btn--primary" href="{{ url_for('auth.login') }}">Về trang đăng nhập</a>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

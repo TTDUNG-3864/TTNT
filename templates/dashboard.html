@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% set active_nav = "dashboard" %}
+
+{% block title %}Tổng quan hệ thống — DecisionTree_Recruitment{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block skip_text %}Bỏ qua điều hướng, tới nội dung chính{% endblock %}
+{% block topbar_title %}Tổng quan hệ thống{% endblock %}
+
+{% block topbar_right %}
+  <span class="demo-env-tag">Flask + SQLite · Dữ liệu mô phỏng</span>
+  <a class="btn btn--primary btn--sm" href="{{ url_for('candidates.new_candidate') }}">+ Nhập hồ sơ mới</a>
+{% endblock %}
+
+{% block content %}
+  {% set total = summary.total_candidates %}
+  {% set hired_pct = (summary.hired_count / total * 100) if total > 0 else 0 %}
+  {% set not_hired_pct = (summary.not_hired_count / total * 100) if total > 0 else 0 %}
+  {% set pending_pct = (summary.pending_count / total * 100) if total > 0 else 0 %}
+  {% set reviewed_pct = (summary.reviewed_count / total * 100) if total > 0 else 0 %}
+  {% set shortlisted_pct = (summary.shortlisted_count / total * 100) if total > 0 else 0 %}
+  {% set rejected_pct = (summary.rejected_manual_count / total * 100) if total > 0 else 0 %}
+
+  <div class="page-header">
+    <div>
+      <h2>Bảng điều khiển HR (Dữ liệu mô phỏng)</h2>
+      <p class="page-subtitle">Theo dõi số lượng hồ sơ giả lập trong SQLite, phân bố nhãn mô phỏng và tiến độ xét duyệt thủ công của HR.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary" href="{{ url_for('candidates.list_candidates') }}">Xem tất cả hồ sơ</a>
+      <a class="btn btn--primary" href="{{ url_for('candidates.new_candidate') }}">Nhập hồ sơ 6 thuộc tính</a>
+    </div>
+  </div>
+
+  <div class="banner banner--warning" role="note">
+    <div>
+      <div class="banner-title">Tuyên bố phạm vi học thuật &amp; Tách biệt quyết định HR</div>
+      <div>Hệ thống chỉ sử dụng dữ liệu tổng hợp (phi PII). Nhãn <code>Hired (1)</code> / <code>Not Hired (0)</code> chỉ mang tính minh họa học thuật — hệ thống <strong>không</strong> tự động xếp hạng, loại hoặc phê duyệt ứng viên thật.</div>
+    </div>
+  </div>
+
+  <section class="kpi-grid" aria-label="Chỉ số tổng hợp">
+    <article class="kpi-card">
+      <div class="kpi-label">Tổng hồ sơ mô phỏng</div>
+      <div class="kpi-value" id="kpiTotal">{{ total }}</div>
+      <div class="kpi-meta">Dữ liệu hiện có trong SQLite</div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-label">Nhãn Hired (1)</div>
+      <div class="kpi-value kpi-positive" id="kpiHired">{{ summary.hired_count }}</div>
+      <div class="kpi-meta" id="kpiHiredRate">{{ "%.1f"|format(hired_pct)|replace(".", ",") }}% tổng hồ sơ mô phỏng</div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-label">Nhãn Not Hired (0)</div>
+      <div class="kpi-value" id="kpiNotHired">{{ summary.not_hired_count }}</div>
+      <div class="kpi-meta" id="kpiNotHiredRate">{{ "%.1f"|format(not_hired_pct)|replace(".", ",") }}% tổng hồ sơ mô phỏng</div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-label">Chờ HR xem xét</div>
+      <div class="kpi-value kpi-waiting" id="kpiPending">{{ summary.pending_count }}</div>
+      <div class="kpi-meta" id="kpiPendingRate">{{ "%.1f"|format(pending_pct)|replace(".", ",") }}% chờ HR xem xét</div>
+    </article>
+  </section>
+
+  <section class="grid-2" aria-label="Biểu đồ phân bố">
+    <div class="card mb-0">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Phân bố nhãn dự đoán mô phỏng</h3>
+          <p class="card-subtitle">Tỷ lệ nhãn Hired (1) và Not Hired (0) trong kho dữ liệu</p>
+        </div>
+        <span class="badge badge--primary">Mô phỏng</span>
+      </div>
+      <div id="labelDistributionBars" class="bar-list">
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">Hired (1) — Được tuyển (mô phỏng)</span>
+            <span class="bar-item-val">{{ summary.hired_count }} hồ sơ ({{ "%.1f"|format(hired_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--hired" max="100" value="{{ hired_pct|round|int }}"></progress>
+        </div>
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">Not Hired (0) — Không được tuyển (mô phỏng)</span>
+            <span class="bar-item-val">{{ summary.not_hired_count }} hồ sơ ({{ "%.1f"|format(not_hired_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--not-hired" max="100" value="{{ not_hired_pct|round|int }}"></progress>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-0">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Tiến độ xét duyệt của HR</h3>
+          <p class="card-subtitle">Độc lập 100% với nhãn dự đoán AI</p>
+        </div>
+        <span class="badge badge--neutral">HR Review</span>
+      </div>
+      <div id="reviewDistributionBars" class="bar-list">
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">{{ REVIEW_STATUS_META.pending_review }}</span>
+            <span class="bar-item-val">{{ summary.pending_count }} hồ sơ ({{ "%.1f"|format(pending_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--pending" max="100" value="{{ pending_pct|round|int }}"></progress>
+        </div>
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">{{ REVIEW_STATUS_META.reviewed }}</span>
+            <span class="bar-item-val">{{ summary.reviewed_count }} hồ sơ ({{ "%.1f"|format(reviewed_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--reviewed" max="100" value="{{ reviewed_pct|round|int }}"></progress>
+        </div>
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">{{ REVIEW_STATUS_META.shortlisted }}</span>
+            <span class="bar-item-val">{{ summary.shortlisted_count }} hồ sơ ({{ "%.1f"|format(shortlisted_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--shortlisted" max="100" value="{{ shortlisted_pct|round|int }}"></progress>
+        </div>
+        <div class="bar-item">
+          <div class="bar-item-head">
+            <span class="bar-item-label">{{ REVIEW_STATUS_META.rejected_manual }}</span>
+            <span class="bar-item-val">{{ summary.rejected_manual_count }} hồ sơ ({{ "%.1f"|format(rejected_pct)|replace(".", ",") }}%)</span>
+          </div>
+          <progress aria-hidden="true" class="bar-track bar-fill bar-fill--rejected" max="100" value="{{ rejected_pct|round|int }}"></progress>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mt-5" aria-labelledby="recentTitle">
+    <div class="card-header">
+      <div>
+        <h3 id="recentTitle" class="card-title">5 Hồ sơ mô phỏng gần nhất</h3>
+        <p class="card-subtitle">Nhấn "Xem chi tiết" để kiểm tra 6 đầu vào và cập nhật trạng thái xét duyệt HR</p>
+      </div>
+      <a class="btn btn--secondary btn--sm" href="{{ url_for('candidates.list_candidates') }}">Quản lý toàn bộ</a>
+    </div>
+
+    <p class="table-hint">Vuốt ngang trong bảng để xem các cột còn lại.</p>
+    <div class="table-responsive" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã hồ sơ</th>
+            <th>Tên hiển thị giả lập</th>
+            <th class="num-col">Học vấn / KN</th>
+            <th>Nhãn mô phỏng</th>
+            <th>Trạng thái HR</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="recentCandidatesBody">
+          {% if not summary.recent_candidates %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <p class="m-0">Chưa có hồ sơ mô phỏng nào trong cơ sở dữ liệu.</p>
+                  <div class="empty-actions">
+                    <a class="btn btn--primary btn--sm" href="{{ url_for('candidates.new_candidate') }}">+ Nhập hồ sơ mới</a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            {% for row in summary.recent_candidates %}
+              <tr>
+                <td><span class="code-chip">{{ row.candidate_code }}</span></td>
+                <td>{{ row.display_name }}</td>
+                <td class="num-col">Mã {{ row.education_level }} &middot; {{ row.experience_years }} năm</td>
+                <td>
+                  {% if row.predicted_label == 1 %}
+                    <span class="badge badge--hired">Hired (1)</span>
+                  {% else %}
+                    <span class="badge badge--not-hired">Not Hired (0)</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge badge--{{ row.review_status }}">{{ row.review_status | review_status_label }}</span>
+                </td>
+                <td>
+                  <a class="btn btn--secondary btn--sm" href="{{ url_for('candidates.candidate_detail', candidate_id=row.id) }}">Xem chi tiết</a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
