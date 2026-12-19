@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kết quả dự đoán mô phỏng — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-page="result">
+  <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, tới kết quả dự đoán</a>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <span>DecisionTree HR</span>
+          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Đóng menu điều hướng">&times;</button>
+        </div>
+        <p class="sidebar-brand-sub">Demo Học thuật · V1 Entropy</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu chức năng">
+        <div class="nav-section-label">Không gian HR</div>
+        <a class="nav-link" href="dashboard.html">Tổng quan hệ thống</a>
+        <a class="nav-link is-active" href="candidate_new.html">Nhập hồ sơ &amp; Dự đoán</a>
+        <a class="nav-link" href="candidates.html">Danh sách hồ sơ</a>
+        <div class="nav-section-label">Minh bạch mô hình</div>
+        <a class="nav-link" href="model_analysis.html">Phân tích mô hình AI</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="sidebarUserName" class="user-pill-name">hr_demo</span>
+          <span id="sidebarUserRole" class="user-pill-role">HR</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn--ghost-dark btn--sm full-width">
+          Đăng xuất (Về Login)
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-controls="appSidebar"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            &#9776;
+          </button>
+          <h1 class="topbar-title">Kết quả dự đoán mô phỏng</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-env-tag">Chỉ hiển thị nhãn 0 / 1 · Không có % phù hợp</span>
+        </div>
+      </header>
+
+      <main id="mainContent" class="page-content">
+        <div class="page-header">
+          <div>
+            <h2>Kết quả phân loại nhị phân mô phỏng</h2>
+            <p class="page-subtitle">Tương ứng route Flask <code>/candidates/&lt;id&gt;/result</code>. Nhãn đầu ra chỉ gồm <code>0 (Not Hired)</code> hoặc <code>1 (Hired)</code>.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn--secondary" href="candidate_new.html">+ Nhập hồ sơ mới</a>
+          </div>
+        </div>
+
+        <div id="resultPageContent"></div>
+      </main>
+
+      <footer class="app-footer">
+        <span>DecisionTree_Recruitment · Giai đoạn thiết kế 07–10 (Offline UI Prototype)</span>
+        <span>Suy luận thật qua ai_model.py sẽ kết nối ở giai đoạn Flask 11–15</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

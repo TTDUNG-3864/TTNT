@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập Demo — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#mainContent">Bỏ qua tới biểu mẫu đăng nhập</a>
+
+  <main id="mainContent" class="auth-layout">
+    <section class="auth-card" aria-labelledby="loginTitle">
+      <header class="auth-header">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <div>
+            <div class="auth-brand-text">DecisionTree_Recruitment</div>
+            <div class="page-subtitle">Cổng HR Demo Học thuật · Decision Tree V1</div>
+          </div>
+        </div>
+        <h1 id="loginTitle" class="card-title login-heading">Đăng nhập hệ thống demo</h1>
+        <p class="page-subtitle">Dành cho nhân viên HR hoặc Quản trị viên kiểm thử luồng giao diện.</p>
+      </header>
+
+      <div class="banner banner--warning" role="note">
+        <div>
+          <div class="banner-title">Prototype giao diện tĩnh — Không phải xác thực backend thật</div>
+          <div>Phiên đăng nhập chỉ lưu cục bộ trong <code>localStorage</code> để minh họa phân quyền UI. Xác thực Flask bằng mật khẩu băm và CSRF sẽ triển khai ở giai đoạn 11–15.</div>
+        </div>
+      </div>
+
+      <div id="loginErrorBox" class="banner banner--danger" role="alert" hidden></div>
+
+      <form method="post" id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">
+            <span>Tên đăng nhập demo <span class="required-mark">*</span></span>
+            <span class="form-label-meta">hr_demo / admin_demo</span>
+          </label>
+          <input
+            type="text"
+            id="loginUsername"
+            name="username"
+            class="form-control"
+            value="hr_demo"
+            autocomplete="username"
+            required
+            placeholder="Nhập hr_demo hoặc admin_demo"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">
+            <span>Mật khẩu minh họa <span class="required-mark">*</span></span>
+            <span class="form-label-meta">Môi trường demo cục bộ</span>
+          </label>
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            class="form-control"
+            value="demo-hr-local"
+            autocomplete="current-password"
+            required
+            placeholder="Nhập chuỗi bất kỳ để vào giao diện demo"
+          />
+          <p class="form-hint">Không nhập mật khẩu cá nhân thật. Không có mật khẩu thật nào được lưu trong mã nguồn.</p>
+        </div>
+
+        <button type="submit" class="btn btn--primary login-submit">
+          Đăng nhập vào Dashboard HR
+        </button>
+      </form>
+
+      <div class="demo-accounts-box">
+        <div class="page-subtitle account-heading">Điền nhanh tài khoản vai trò mẫu:</div>
+        <div class="demo-account-btns">
+          <button type="button" id="fillHrBtn" class="btn btn--secondary btn--sm">Vai trò HR (hr_demo)</button>
+          <button type="button" id="fillAdminBtn" class="btn btn--secondary btn--sm">Vai trò Admin (admin_demo)</button>
+        </div>
+        <p class="form-hint account-hint">
+          Phạm vi hệ thống: chỉ mô phỏng cho HR/Admin trên dữ liệu tổng hợp; không có cổng ứng viên tự đăng ký hay upload CV.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

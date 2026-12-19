@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập hệ thống — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#mainContent">Bỏ qua tới biểu mẫu đăng nhập</a>
+
+  <main id="mainContent" class="auth-layout">
+    <section class="auth-card" aria-labelledby="loginTitle">
+      <header class="auth-header">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <div>
+            <div class="auth-brand-text">DecisionTree_Recruitment</div>
+            <div class="page-subtitle">Cổng HR Demo Học thuật · Decision Tree V1</div>
+          </div>
+        </div>
+        <h1 id="loginTitle" class="card-title login-heading">Đăng nhập hệ thống</h1>
+        <p class="page-subtitle">Xác thực phiên làm việc HR / Quản trị viên trên môi trường Flask + SQLite cục bộ.</p>
+      </header>
+
+      <div class="banner banner--info" role="note">
+        <div>
+          <div class="banner-title">Phạm vi học thuật &amp; An toàn dữ liệu</div>
+          <div>Hệ thống chỉ phục vụ mô phỏng đánh giá hồ sơ phi định danh (Non-PII) bằng tài khoản được cấp trong SQLite.</div>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="banner banner--{{ category }}" role="{{ 'alert' if category == 'danger' else 'status' }}">
+              <div>{{ message }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if error_message %}
+        <div id="loginErrorBox" class="banner banner--danger" role="alert">{{ error_message }}</div>
+      {% else %}
+        <div id="loginErrorBox" class="banner banner--danger" role="alert" hidden></div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login') }}" id="loginForm" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">
+            <span>Tên đăng nhập <span class="required-mark">*</span></span>
+            <span class="form-label-meta">3–50 ký tự</span>
+          </label>
+          <input
+            type="text"
+            id="loginUsername"
+            name="username"
+            class="form-control"
+            value="{{ username_value or '' }}"
+            autocomplete="username"
+            required
+            placeholder="Nhập tên đăng nhập tài khoản"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">
+            <span>Mật khẩu <span class="required-mark">*</span></span>
+            <span class="form-label-meta">Xác thực băm mật khẩu</span>
+          </label>
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            class="form-control"
+            value=""
+            autocomplete="current-password"
+            required
+            placeholder="Nhập mật khẩu tài khoản"
+          />
+          <p class="form-hint">Không chia sẻ mật khẩu hoặc dùng mật khẩu cá nhân thật cho môi trường demo.</p>
+        </div>
+
+        <button type="submit" class="btn btn--primary login-submit">
+          Đăng nhập vào Dashboard HR
+        </button>
+      </form>
+
+      <div class="demo-accounts-box">
+        <p class="form-hint m-0">
+          Phạm vi hệ thống: chỉ dành cho HR / Quản trị viên trên dữ liệu tổng hợp; không có cổng ứng viên tự đăng ký hay tải lên CV.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

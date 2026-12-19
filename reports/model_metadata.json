@@ -1,0 +1,82 @@
+{
+  "path": "models/decision_tree_entropy_sk172.pkl",
+  "sha256": "a5ca4e3107223c05f02075975abad4991ece4559195b67cc3076249be191490f",
+  "raw_sha256": "282faa349f5e6a817c347209502be41212d2eb2b4985bfd5c45ce3308221f68a",
+  "python": "3.12.10",
+  "versions": {
+    "sklearn": "1.7.2",
+    "joblib": "1.5.2",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "matplotlib": "3.11.2"
+  },
+  "estimator": "DecisionTreeClassifier",
+  "params": {
+    "ccp_alpha": 0.0,
+    "class_weight": "balanced",
+    "criterion": "entropy",
+    "max_depth": 7,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 5,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "random_state": 42,
+    "splitter": "best"
+  },
+  "features": [
+    "EducationLevel",
+    "ExperienceYears",
+    "PreviousCompanies",
+    "InterviewScore",
+    "SkillScore",
+    "PersonalityScore"
+  ],
+  "dtype": "int64",
+  "observed_ranges": {
+    "EducationLevel": [
+      1,
+      4
+    ],
+    "ExperienceYears": [
+      0,
+      15
+    ],
+    "PreviousCompanies": [
+      1,
+      5
+    ],
+    "InterviewScore": [
+      0,
+      100
+    ],
+    "SkillScore": [
+      0,
+      100
+    ],
+    "PersonalityScore": [
+      0,
+      100
+    ]
+  },
+  "education": "1-4, original codes, degree names unverified",
+  "target": "HiringDecision",
+  "labels": {
+    "0": "Not Hired",
+    "1": "Hired"
+  },
+  "depth": 7,
+  "leaves": 72,
+  "importance": {
+    "EducationLevel": 0.1284640260539122,
+    "ExperienceYears": 0.1731853897732065,
+    "PreviousCompanies": 0.048523901066326675,
+    "InterviewScore": 0.21682647826386064,
+    "SkillScore": 0.26380146471550986,
+    "PersonalityScore": 0.16919874012718397
+  },
+  "use": "Synthetic academic demo only"
+}

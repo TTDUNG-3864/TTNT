@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>401 Chưa xác thực — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body data-page="error">
+  <a class="skip-link" href="#mainContent">Bỏ qua tới thông báo lỗi</a>
+
+  <main id="mainContent" class="auth-layout">
+    <section class="auth-card error-card" aria-labelledby="errorTitle">
+      <span class="error-code-badge">HTTP 401</span>
+      <h1 id="errorTitle" class="card-title login-heading">{{ error_title or 'Chưa xác thực phiên làm việc' }}</h1>
+      <p class="page-subtitle mt-3">
+        {{ error_message or 'Thông tin đăng nhập không hợp lệ hoặc phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.' }}
+      </p>
+
+      <div class="empty-actions">
+        {% if current_user is defined and current_user %}
+          <a class="btn btn--primary" href="{{ url_for('dashboard.index') }}">Về Dashboard HR</a>
+        {% else %}
+          <a class="btn btn--primary" href="{{ url_for('auth.login') }}">Về trang đăng nhập</a>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

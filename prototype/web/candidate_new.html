@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhập hồ sơ &amp; Dự đoán mô phỏng — DecisionTree_Recruitment</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-page="candidate_new">
+  <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, tới biểu mẫu nhập hồ sơ</a>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <span>DecisionTree HR</span>
+          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Đóng menu điều hướng">&times;</button>
+        </div>
+        <p class="sidebar-brand-sub">Demo Học thuật · V1 Entropy</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu chức năng">
+        <div class="nav-section-label">Không gian HR</div>
+        <a class="nav-link" href="dashboard.html">Tổng quan hệ thống</a>
+        <a class="nav-link is-active" href="candidate_new.html" aria-current="page">Nhập hồ sơ &amp; Dự đoán</a>
+        <a class="nav-link" href="candidates.html">Danh sách hồ sơ</a>
+        <div class="nav-section-label">Minh bạch mô hình</div>
+        <a class="nav-link" href="model_analysis.html">Phân tích mô hình AI</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="sidebarUserName" class="user-pill-name">hr_demo</span>
+          <span id="sidebarUserRole" class="user-pill-role">HR</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn--ghost-dark btn--sm full-width">
+          Đăng xuất (Về Login)
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-controls="appSidebar"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            &#9776;
+          </button>
+          <h1 class="topbar-title">Nhập hồ sơ &amp; Dự đoán mô phỏng</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-env-tag">6 thuộc tính int64 · Thứ tự metadata</span>
+        </div>
+      </header>
+
+      <main id="mainContent" class="page-content">
+        <div class="page-header">
+          <div>
+            <h2>Tạo hồ sơ mô phỏng &amp; Chạy dự đoán</h2>
+            <p class="page-subtitle">Nhập 6 số nguyên. Nhãn mới chỉ minh họa bằng JavaScript, chưa chạy mô hình V1. Hồ sơ mới mặc định ở trạng thái <strong>Chờ HR xem xét</strong>.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn--secondary" href="candidates.html">Quay lại danh sách</a>
+          </div>
+        </div>
+
+        <div class="banner banner--info" role="note">
+          <div>
+            <div class="banner-title">Quy tắc bảo vệ dữ liệu phi định danh (Non-PII)</div>
+            <div>Không nhập email, số điện thoại, số CCCD hoặc thông tin cá nhân thật. Các trường <code>Age</code>, <code>Gender</code>, <code>DistanceFromCompany</code>, <code>RecruitmentStrategy</code> đã bị loại bỏ khỏi đầu vào mô hình.</div>
+          </div>
+        </div>
+
+        <div id="formErrorSummary" class="banner banner--danger" role="alert" hidden></div>
+
+        <form method="post" id="candidateNewForm" class="card" novalidate>
+          <h3 class="form-section-title mt-0">Phần 1: Định danh hồ sơ giả lập (Không đưa vào mô hình AI)</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="candidate_code">
+                <span>Mã hồ sơ giả lập <span class="required-mark">*</span></span>
+                <span class="form-label-meta">3–20 ký tự</span>
+              </label>
+              <input
+                type="text"
+                id="candidate_code"
+                name="candidate_code"
+                class="form-control"
+                minlength="3"
+                maxlength="20"
+                required
+                aria-describedby="hint-candidate_code err-candidate_code"
+                placeholder="Ví dụ: UV-0011"
+              />
+              <p class="form-hint" id="hint-candidate_code">Duy nhất (không phân biệt hoa thường), chỉ dùng chữ không dấu, số, '-' hoặc '_'.</p>
+              <p class="form-error" id="err-candidate_code"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="display_name">
+                <span>Tên hiển thị giả lập <span class="required-mark">*</span></span>
+                <span class="form-label-meta">2–100 ký tự</span>
+              </label>
+              <input
+                type="text"
+                id="display_name"
+                name="display_name"
+                class="form-control"
+                minlength="2"
+                maxlength="100"
+                required
+                aria-describedby="hint-display_name err-display_name"
+                placeholder="Ví dụ: Ứng viên Mô phỏng 11"
+              />
+              <p class="form-hint" id="hint-display_name">Không dùng họ tên thật hay thông tin định danh nhạy cảm.</p>
+              <p class="form-error" id="err-display_name"></p>
+            </div>
+          </div>
+
+          <h3 class="form-section-title">Phần 2: 6 Thuộc tính đầu vào bắt buộc (Đúng thứ tự <code>model_metadata.json</code>)</h3>
+          <div class="form-grid--3">
+            <div class="form-group">
+              <label class="form-label" for="education_level">
+                <span>1. Mã học vấn <span class="required-mark">*</span></span>
+                <span class="form-label-meta">EducationLevel (1–4)</span>
+              </label>
+              <select
+                id="education_level"
+                name="education_level"
+                class="form-control"
+                required
+                aria-describedby="hint-education_level err-education_level"
+              >
+                <option value="">-- Chọn mã 1..4 --</option>
+                <option value="1">Mã 1 (EducationLevel = 1)</option>
+                <option value="2">Mã 2 (EducationLevel = 2)</option>
+                <option value="3">Mã 3 (EducationLevel = 3)</option>
+                <option value="4">Mã 4 (EducationLevel = 4)</option>
+              </select>
+              <p class="form-hint" id="hint-education_level"><strong>Lưu ý bắt buộc:</strong> Giữ mã gốc 1–4 vì tên bằng cấp chưa được xác minh từ nguồn dữ liệu.</p>
+              <p class="form-error" id="err-education_level"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="experience_years">
+                <span>2. Số năm kinh nghiệm <span class="required-mark">*</span></span>
+                <span class="form-label-meta">ExperienceYears (0–15)</span>
+              </label>
+              <input
+                type="number"
+                id="experience_years"
+                name="experience_years"
+                class="form-control"
+                min="0"
+                max="15"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="hint-experience_years err-experience_years"
+                placeholder="0 – 15"
+              />
+              <p class="form-hint" id="hint-experience_years">Số nguyên trong khoảng 0 đến 15.</p>
+              <p class="form-error" id="err-experience_years"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="previous_companies">
+                <span>3. Số công ty từng làm <span class="required-mark">*</span></span>
+                <span class="form-label-meta">PreviousCompanies (1–5)</span>
+              </label>
+              <input
+                type="number"
+                id="previous_companies"
+                name="previous_companies"
+                class="form-control"
+                min="1"
+                max="5"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="hint-previous_companies err-previous_companies"
+                placeholder="1 – 5"
+              />
+              <p class="form-hint" id="hint-previous_companies">Số nguyên trong khoảng 1 đến 5.</p>
+              <p class="form-error" id="err-previous_companies"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="interview_score">
+                <span>4. Điểm phỏng vấn <span class="required-mark">*</span></span>
+                <span class="form-label-meta">InterviewScore (0–100)</span>
+              </label>
+              <input
+                type="number"
+                id="interview_score"
+                name="interview_score"
+                class="form-control"
+                min="0"
+                max="100"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="hint-interview_score err-interview_score"
+                placeholder="0 – 100"
+              />
+              <p class="form-hint" id="hint-interview_score">Số nguyên trong khoảng 0 đến 100.</p>
+              <p class="form-error" id="err-interview_score"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="skill_score">
+                <span>5. Điểm kỹ năng <span class="required-mark">*</span></span>
+                <span class="form-label-meta">SkillScore (0–100)</span>
+              </label>
+              <input
+                type="number"
+                id="skill_score"
+                name="skill_score"
+                class="form-control"
+                min="0"
+                max="100"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="hint-skill_score err-skill_score"
+                placeholder="0 – 100"
+              />
+              <p class="form-hint" id="hint-skill_score">Số nguyên trong khoảng 0 đến 100.</p>
+              <p class="form-error" id="err-skill_score"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="personality_score">
+                <span>6. Điểm tính cách <span class="required-mark">*</span></span>
+                <span class="form-label-meta">PersonalityScore (0–100)</span>
+              </label>
+              <input
+                type="number"
+                id="personality_score"
+                name="personality_score"
+                class="form-control"
+                min="0"
+                max="100"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="hint-personality_score err-personality_score"
+                placeholder="0 – 100"
+              />
+              <p class="form-hint" id="hint-personality_score">Số nguyên trong khoảng 0 đến 100.</p>
+              <p class="form-error" id="err-personality_score"></p>
+            </div>
+          </div>
+
+          <h3 class="form-section-title">Phần 3: Ghi chú HR ban đầu (Tùy chọn)</h3>
+          <div class="form-group mb-0">
+            <label class="form-label" for="notes">
+              <span>Ghi chú hồ sơ mô phỏng</span>
+              <span class="form-label-meta">Tối đa 1.000 ký tự</span>
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              class="form-control"
+              maxlength="1000"
+              aria-describedby="err-notes"
+              placeholder="Ghi nhận bối cảnh mô phỏng hoặc lưu ý dành cho vòng xem xét HR..."
+            ></textarea>
+            <p class="form-error" id="err-notes"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="resetFormBtn" class="btn btn--secondary">Xóa trắng biểu mẫu</button>
+            <button type="submit" class="btn btn--primary">Lưu &amp; Xem kết quả mô phỏng</button>
+          </div>
+        </form>
+      </main>
+
+      <footer class="app-footer">
+        <span>DecisionTree_Recruitment · Giai đoạn thiết kế 07–10 (Offline UI Prototype)</span>
+        <span>Kiểm tra đầu vào tức thời khớp ràng buộc CHECK SQLite &amp; ai_model.validate()</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% set active_nav = "candidate_new" %}
+
+{% block title %}Kết quả dự đoán mô phỏng — DecisionTree_Recruitment{% endblock %}
+{% block page_id %}result{% endblock %}
+{% block skip_text %}Bỏ qua điều hướng, tới kết quả dự đoán{% endblock %}
+{% block topbar_title %}Kết quả dự đoán mô phỏng{% endblock %}
+
+{% block topbar_right %}
+  <span class="demo-env-tag">Nhãn 0 / 1 &amp; Xác suất lá thô &middot; Không có % phù hợp</span>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2>Kết quả phân loại nhị phân mô phỏng</h2>
+      <p class="page-subtitle">Nhãn đầu ra gồm <code>0 (Not Hired)</code> hoặc <code>1 (Hired)</code> đã lưu trong SQLite, kèm tỷ lệ phân bố lớp tại nút lá (dạng thập phân) khi suy luận khả dụng.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--secondary" href="{{ url_for('candidates.new_candidate') }}">+ Nhập hồ sơ mới</a>
+    </div>
+  </div>
+
+  <div id="resultPageContent">
+    <div class="banner banner--warning" role="note">
+      <div>
+        <div class="banner-title">Lưu ý học thuật &amp; Phạm vi kết quả dự đoán</div>
+        <div>Nhãn <strong>0 / 1</strong> và tỷ lệ lớp tại nút lá (nếu hiển thị) chỉ mang tính minh họa học thuật trên dữ liệu tổng hợp — <strong>không phải</strong> % phù hợp, không phải độ chính xác mô hình hay điểm tin cậy và không tự động tuyển dụng hay loại bỏ ứng viên thật.</div>
+      </div>
+    </div>
+
+    <section class="ai-result-panel" aria-labelledby="resultHeading">
+      <div class="card-header">
+        <div>
+          <h3 id="resultHeading" class="card-title">Kết quả dự đoán mô phỏng</h3>
+          <p class="card-subtitle">
+            Phiên bản mô hình: <code>{{ candidate.model_version }}</code> (<code>{{ candidate.model_name }}</code>) &middot; Thời điểm: {{ candidate.predicted_at | format_dt_vi }}
+          </p>
+        </div>
+        <span class="code-chip">{{ candidate.candidate_code }}</span>
+      </div>
+
+      <div class="result-hero">
+        <div>
+          <div class="page-subtitle">Hồ sơ: <strong>{{ candidate.display_name }}</strong></div>
+          <div class="result-label-large">
+            {% if candidate.predicted_label == 1 %}
+              Hired (1) — Được tuyển (Nhãn mô phỏng)
+            {% else %}
+              Not Hired (0) — Không được tuyển (Nhãn mô phỏng)
+            {% endif %}
+          </div>
+          <div class="page-subtitle">
+            Trạng thái xét duyệt HR hiện tại (độc lập với AI):
+            <span class="badge badge--{{ candidate.review_status }}">{{ candidate.review_status | review_status_label }}</span>
+          </div>
+          {% set status_val = prediction_status | default('success', true) %}
+          <div class="page-subtitle mt-3">
+            Trạng thái suy luận:
+            {% if status_val == 'success' %}
+              <span class="badge badge--primary">Thành công (<code>{{ status_val }}</code>)</span>
+            {% else %}
+              <span class="badge badge--neutral">{{ status_val }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          {% if candidate.predicted_label == 1 %}
+            <span class="badge badge--hired">Hired (1) — Nhãn mô phỏng</span>
+          {% else %}
+            <span class="badge badge--not-hired">Not Hired (0) — Nhãn mô phỏng</span>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if per_class_probabilities is defined and per_class_probabilities %}
+        <h4 class="form-section-title">Tỷ lệ lớp tại nút lá từ <code>predict_proba</code> (Dạng thập phân)</h4>
+        <div class="grid-2 mb-3">
+          {% if "Not Hired" in per_class_probabilities %}
+            <div class="kv-item">
+              <div class="kv-label">Not Hired <span class="kv-code">(0)</span></div>
+              <div class="kv-value">{{ "%.4f"|format(per_class_probabilities["Not Hired"]) }}</div>
+            </div>
+          {% endif %}
+          {% if "Hired" in per_class_probabilities %}
+            <div class="kv-item">
+              <div class="kv-label">Hired <span class="kv-code">(1)</span></div>
+              <div class="kv-value">{{ "%.4f"|format(per_class_probabilities["Hired"]) }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <p class="form-hint mb-3">
+          Đây là tỷ lệ phân bố lớp thô tại nút lá của cây quyết định (<code>predict_proba</code>, thang thập phân <code>0.0000</code>–<code>1.0000</code>), không phải độ chính xác mô hình hay điểm tin cậy và không được lưu vào SQLite.
+        </p>
+      {% else %}
+        <p class="form-hint mb-3">
+          Tỷ lệ lớp tại nút lá (<code>predict_proba</code>) không lưu trong SQLite và hiện không khả dụng từ bộ dự đoán đang hoạt động.
+        </p>
+      {% endif %}
+
+      <h4 class="form-section-title">Tóm tắt 6 thuộc tính đầu vào (Đúng thứ tự metadata)</h4>
+      <div class="kv-grid">
+        {% for feat in features_display %}
+          <div class="kv-item">
+            <div class="kv-label">{{ feat.label_vi }} <span class="kv-code">({{ feat.meta_name }})</span></div>
+            <div class="kv-value">{{ feat.display_value }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn--secondary" href="{{ url_for('candidates.list_candidates') }}">Danh sách hồ sơ</a>
+        <a class="btn btn--secondary" href="{{ url_for('candidates.new_candidate') }}">Nhập hồ sơ mới khác</a>
+        <a class="btn btn--primary" href="{{ url_for('candidates.candidate_detail', candidate_id=candidate.id) }}">Xem chi tiết &amp; Xét duyệt HR</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
